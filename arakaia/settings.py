@@ -99,9 +99,8 @@ DATABASES = {
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
 
-# Usuário personalizado (Conta, com e-mail no lugar do username).
-# Ativar junto com o model Conta, ANTES do primeiro migrate.
-# AUTH_USER_MODEL = 'contas.Conta'
+# Usuário personalizado (Conta, com e-mail no lugar do username)
+AUTH_USER_MODEL = 'contas.Conta'
 
 LOGIN_URL = 'login_usuario'
 
