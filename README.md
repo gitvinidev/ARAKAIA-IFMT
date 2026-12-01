@@ -11,16 +11,17 @@ disciplina de Programação Web.
 
 ## Tecnologias
 
-Python 3.12, Django 5.2, Bootstrap 5, SQLite ou PostgreSQL 17, pgAdmin, Docker.
+Python 3.12, Django 5.2, Bootstrap 5, PostgreSQL 17, pgAdmin, Docker.
+A autenticação com Authentik entra no `docker-compose.yml` numa próxima etapa.
 
-O projeto roda de dois jeitos, sem mudar o código:
+O projeto roda de três jeitos, sem mudar o código:
 
-| | Sem `.env` | Com `.env` |
-|---|---|---|
-| Banco | SQLite | PostgreSQL (Docker) |
-| Como rodar | venv + `runserver` | `docker compose up -d` |
+| | Desenvolvimento (padrão da equipe) | Tudo no Docker (demo e entrega) | Sem `.env` |
+|---|---|---|---|
+| Banco | PostgreSQL no Docker | PostgreSQL no Docker | SQLite |
+| Django | venv + `runserver` | container `web` | venv + `runserver` |
 
-## Rodar com venv e SQLite
+## Primeira vez
 
 ```bash
 git clone git@github.com:gitvinidev/ARAKAIA-IFMT.git
@@ -31,31 +32,50 @@ python3 -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
+cp .env.example .env
+```
+
+No `.env`, troque a chave do Django e as senhas. A senha do banco aparece em
+**duas linhas**, `POSTGRES_PASSWORD` e `DATABASE_URL`, e tem que ser a mesma nas duas.
+Faça isso antes de subir o banco pela primeira vez: o PostgreSQL grava a senha na
+primeira subida e, para trocar depois, é preciso apagar o volume
+(`docker compose down -v`), o que apaga os dados do banco.
+
+## Desenvolvimento: PostgreSQL no Docker e Django no venv
+
+```bash
+docker compose up -d db pgadmin   # sobe só o PostgreSQL e o pgAdmin
+source venv/bin/activate
 python manage.py migrate
-python manage.py createsuperuser
+python manage.py createsuperuser  # só na primeira vez
 python manage.py runserver
 ```
 
-Site em http://localhost:8000 e área administrativa em http://localhost:8000/admin.
-Cadastre as categorias pelo admin.
+Para desligar o banco: `docker compose stop`. Os dados ficam guardados no volume.
 
-## Rodar com Docker (PostgreSQL e pgAdmin)
+| Serviço | Endereço |
+|---|---|
+| Site | http://localhost:8000 (admin em http://localhost:8000/admin) |
+| pgAdmin | http://localhost:5050 (login com `PGADMIN_DEFAULT_EMAIL` e `PGADMIN_DEFAULT_PASSWORD` do `.env`) |
+| PostgreSQL | `localhost:5433`, banco e usuário `arakaia` (dentro do Docker: `db:5432`) |
+
+Para cadastrar o servidor no pgAdmin, use o host `db`, a porta `5432`, o usuário
+`arakaia` e a senha de `POSTGRES_PASSWORD`. Cadastre as categorias pelo admin do Django.
+
+## Tudo no Docker
 
 ```bash
-cp .env.example .env              # troque as senhas e a chave antes de subir
 docker compose up -d
 docker compose exec web python manage.py migrate
 docker compose exec web python manage.py createsuperuser
 ```
 
-| Serviço | Endereço |
-|---|---|
-| Site | http://localhost:8000 |
-| pgAdmin | http://localhost:5050 (login com `PGADMIN_DEFAULT_EMAIL` e `PGADMIN_DEFAULT_PASSWORD` do `.env`) |
-| PostgreSQL | `localhost:5433` (dentro do Docker: `db:5432`) |
+Não rode o `runserver` do venv ao mesmo tempo: os dois usam a porta 8000.
 
-O PostgreSQL grava a senha do `.env` na primeira vez que sobe. Para trocar depois, é
-preciso apagar o volume (`docker compose down -v`), o que apaga os dados do banco.
+## Sem Docker (SQLite)
+
+Sem o arquivo `.env`, ou com a linha `DATABASE_URL` comentada, o Django usa o SQLite
+e não precisa do Docker. É o modo usado na entrega de Programação Web.
 
 ## Estrutura
 
