@@ -1,0 +1,57 @@
+{% comment %}
+  Cabeçalho de todas as páginas.
+  Usa os processadores de contexto:
+    - menu_categorias  -> categorias (lista de Categoria)
+    - contador_carrinho -> contador_carrinho (quantidade de ingressos no carrinho)
+{% endcomment %}
+<nav class="navbar navbar-expand-lg navbar-dark navbar-arakaia">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+      <svg viewBox="0 0 64 56" width="36" height="32" aria-hidden="true" fill="none" stroke="#FFFFFF" stroke-width="4">
+        <path d="M3 3H61V14L56 18V25L61 29V38L56 42V49L61 53H3V43L8 39V31L3 27V17L8 13V7Z"></path>
+        <path d="M17.5 48V24.5A14 8 0 0 1 45.5 24.5V48"></path>
+        <path d="M31.5 6.5V13M17 11l4.5 6M46 11l-4.5 6"></path>
+      </svg>
+      <span class="logo-texto">arakaia</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menu-principal">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Categorias</a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'home' %}">Todos os eventos</a></li>
+            <li><hr class="dropdown-divider"></li>
+            {% for categoria in categorias %}
+              <li><a class="dropdown-item" href="{{ categoria.get_url }}">{{ categoria.nome }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav align-items-lg-center gap-lg-2">
+        <li class="nav-item">
+          <a class="nav-link d-flex align-items-center gap-2" href="{% url 'ver_carrinho' %}">
+            Carrinho <span class="badge rounded-pill badge-contador">{{ contador_carrinho }}</span>
+          </a>
+        </li>
+
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'meus_ingressos' %}">Meus ingressos</a></li>
+          {% if user.organizador %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'meus_eventos' %}">Meus eventos</a></li>
+          {% endif %}
+          <li class="nav-item"><span class="nav-link text-white fw-semibold">Olá, {{ user.nome }}</span></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'logout_usuario' %}">Sair</a></li>
+        {% else %}
+          <li class="nav-item"><a class="btn btn-outline-light" href="{% url 'login_usuario' %}">Entrar</a></li>
+          <li class="nav-item"><a class="btn btn-arakaia" href="{% url 'registrar' %}">Criar conta</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

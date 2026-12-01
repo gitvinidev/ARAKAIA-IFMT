@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  View: eventos.views.detalhe_evento(request, slug)
+  Contexto:
+    - evento: o Evento publicado
+    - lotes: os lotes do evento (evento.lote_set.all)
+{% endcomment %}
+
+{% block titulo %}{{ evento.titulo }}{% endblock %}
+
+{% block content %}
+  <a href="{{ evento.categoria.get_url }}" class="fw-semibold">Voltar para {{ evento.categoria.nome }}</a>
+
+  {% if evento.imagem %}
+    <img src="{{ evento.imagem.url }}" alt="Imagem do evento {{ evento.titulo }}" class="imagem-destaque my-3">
+  {% endif %}
+
+  <div class="row g-4 mt-1">
+    <article class="col-lg-7">
+      <span class="badge text-bg-light border">{{ evento.categoria.nome }}</span>
+      <h1 class="display-5 mt-2">{{ evento.titulo }}</h1>
+
+      <ul class="list-unstyled d-flex flex-column gap-2 my-3">
+        <li><strong>{{ evento.data|date:"l, d/m/Y" }}, às {{ evento.data|date:"H\hi" }}</strong></li>
+        <li><strong>{{ evento.local }}</strong><br><span class="texto-suave">{{ evento.cidade }}</span></li>
+        <li><span class="texto-suave">Organizado por</span><br><strong>{{ evento.organizador.nome }} {{ evento.organizador.sobrenome }}</strong></li>
+      </ul>
+
+      <h2 class="h4">Sobre o evento</h2>
+      <p>{{ evento.descricao|linebreaksbr }}</p>
+    </article>
+
+    <aside class="col-lg-5">
+      <div class="cartao p-4">
+        <h2 class="h3">Ingressos</h2>
+
+        {% for lote in lotes %}
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border rounded-3 p-3 mb-2 {% if lote.esgotado %}bg-light{% endif %}">
+            <div>
+              <strong>{{ lote.nome }}</strong><br>
+              <span class="fs-5 fw-bold">R$ {{ lote.preco }}</span><br>
+              <span class="small texto-suave">
+                {% if lote.esgotado %}Nenhum ingresso disponível{% else %}{{ lote.quantidade }} disponíveis{% endif %}
+              </span>
+            </div>
+            {% if lote.esgotado %}
+              <span class="badge text-bg-secondary">Esgotado</span>
+            {% else %}
+              <a href="{% url 'adicionar_carrinho' lote.id %}" class="btn btn-arakaia">Adicionar ao carrinho</a>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="texto-suave">Este evento ainda não tem lotes de ingresso.</p>
+        {% endfor %}
+
+        <p class="small texto-suave mb-0 mt-2">Cada clique em "Adicionar ao carrinho" soma 1 ingresso. A quantidade pode ser mudada no carrinho.</p>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

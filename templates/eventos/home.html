@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  View: eventos.views.home(request, categoria_slug=None)
+  Contexto:
+    - eventos: eventos publicados (filtrados pela categoria, se houver)
+    - categoria: a Categoria escolhida no menu, ou None na página inicial
+{% endcomment %}
+
+{% block titulo %}{% if categoria %}{{ categoria.nome }}{% else %}Eventos{% endif %}{% endblock %}
+
+{% block content %}
+  <div class="mb-4">
+    {% if categoria %}
+      <a href="{% url 'home' %}" class="fw-semibold">Todos os eventos</a>
+      <h1 class="display-6 mt-1 mb-1">{{ categoria.nome }}</h1>
+      {% if categoria.descricao %}<p class="texto-suave mb-1">{{ categoria.descricao }}</p>{% endif %}
+    {% else %}
+      <h1 class="display-6 mb-1">Próximos eventos</h1>
+    {% endif %}
+    <p class="texto-suave fw-semibold mb-0">{{ eventos|length }} evento{{ eventos|length|pluralize }} publicado{{ eventos|length|pluralize }}</p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    {% for item in categorias %}
+      <a href="{{ item.get_url }}" class="btn {% if categoria and item.id == categoria.id %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill">{{ item.nome }}</a>
+    {% endfor %}
+  </div>
+
+  {% if eventos %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      {% for evento in eventos %}
+        <div class="col">
+          {% include 'includes/cartao_evento.html' %}
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="cartao text-center p-5">
+      <h2 class="h4">Nenhum evento publicado{% if categoria %} nesta categoria{% endif %}</h2>
+      <p class="texto-suave">Escolha outra categoria ou volte mais tarde.</p>
+      <a href="{% url 'home' %}" class="btn btn-arakaia">Ver todos os eventos</a>
+    </div>
+  {% endif %}
+
+  {% if not user.is_authenticated or not user.organizador %}
+    <section class="cartao p-4 mt-5 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h2 class="h4 mb-1">Organiza eventos?</h2>
+        <p class="texto-suave mb-0">Crie sua conta de organizador, cadastre o evento e os lotes de ingresso e publique quando estiver pronto.</p>
+      </div>
+      <a href="{% url 'registrar' %}" class="btn btn-arakaia">Quero vender ingressos</a>
+    </section>
+  {% endif %}
+{% endblock %}
