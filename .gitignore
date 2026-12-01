@@ -219,6 +219,10 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Arakaia
+media/
+staticfiles/
+
 # Documentos que ficam só no computador: versões .odt/.pdf dos diagramas
 # (o .drawio e o .png já estão no repositório), a versão antiga dos docs
 # e o backlog, que é a planilha de planejamento local

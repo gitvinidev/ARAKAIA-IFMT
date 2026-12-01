@@ -1,0 +1,116 @@
+/* Cores e fontes do protótipo do Arakaia, por cima do Bootstrap. */
+:root {
+  --ark-roxo: #2B1B4A;
+  --ark-rosa: #C2255C;
+  --ark-rosa-escuro: #9C1B49;
+  --ark-amarelo: #F59F00;
+  --ark-fundo: #FFF8EE;
+  --ark-texto: #1F1A24;
+  --ark-cinza: #5E5563;
+  --ark-borda: #E8DDD0;
+}
+
+body {
+  background: var(--ark-fundo);
+  color: var(--ark-texto);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+h1, h2, h3, .titulo {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  color: var(--ark-roxo);
+}
+
+a { color: var(--ark-rosa); }
+a:hover { color: var(--ark-rosa-escuro); }
+
+.texto-suave { color: var(--ark-cinza); }
+
+/* Cabeçalho e rodapé */
+.navbar-arakaia,
+.rodape-arakaia {
+  background: var(--ark-roxo);
+  color: #FFFFFF;
+}
+
+.logo-texto {
+  font-weight: 800;
+  font-size: 1.6rem;
+  letter-spacing: -1px;
+  color: #FFFFFF;
+}
+
+.badge-contador {
+  background: var(--ark-amarelo);
+  color: var(--ark-roxo);
+}
+
+/* Botões */
+.btn-arakaia {
+  background: var(--ark-rosa);
+  border-color: var(--ark-rosa);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.btn-arakaia:hover,
+.btn-arakaia:focus {
+  background: var(--ark-rosa-escuro);
+  border-color: var(--ark-rosa-escuro);
+  color: #FFFFFF;
+}
+
+/* Cartões */
+.cartao {
+  background: #FFFFFF;
+  border: 1px solid var(--ark-borda);
+  border-radius: 16px;
+}
+
+.cartao-evento {
+  text-decoration: none;
+  color: var(--ark-texto);
+  overflow: hidden;
+  height: 100%;
+}
+
+.cartao-evento img,
+.cartao-evento .sem-imagem {
+  height: 160px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.sem-imagem {
+  background: var(--ark-roxo);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.data-evento {
+  color: var(--ark-rosa);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.imagem-destaque {
+  max-height: 320px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+/* Ingresso */
+.codigo-ingresso {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.qrcode-ingresso {
+  width: 160px;
+  height: 160px;
+}

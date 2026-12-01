@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  View: pedidos.views.meus_ingressos(request)  (@login_required)
+  Contexto:
+    - ingressos: Ingresso.objects.filter(pedido__usuario=request.user)
+  O QR code é a imagem gravada em ingresso.qrcode (pasta media) pelo Ingresso.gerar_qrcode().
+{% endcomment %}
+
+{% block titulo %}Meus ingressos{% endblock %}
+
+{% block content %}
+  <div class="col-lg-9 mx-auto">
+    <h1 class="display-6 mb-1">Meus ingressos</h1>
+    <p class="texto-suave mb-4">{{ ingressos|length }} ingresso{{ ingressos|length|pluralize }} comprado{{ ingressos|length|pluralize }}. Cada um tem um código único e um QR code.</p>
+
+    {% for ingresso in ingressos %}
+      <div class="cartao d-flex flex-wrap mb-3 overflow-hidden">
+        <div class="p-3 flex-grow-1">
+          <span class="data-evento">{{ ingresso.lote.evento.data|date:"D, d/m/Y · H\hi" }}</span>
+          <h2 class="h4 mb-1">{{ ingresso.lote.evento.titulo }}</h2>
+          <span class="texto-suave">{{ ingresso.lote.evento.local }} · {{ ingresso.lote.evento.cidade }}</span><br>
+          <span><strong>{{ ingresso.lote.nome }}</strong> · Pedido nº {{ ingresso.pedido.id }}</span>
+        </div>
+        <div class="p-3 border-start text-center d-flex flex-column align-items-center gap-2" style="width: 220px">
+          {% if ingresso.qrcode %}
+            <img src="{{ ingresso.qrcode.url }}" alt="QR code do ingresso {{ ingresso.codigo }}" class="qrcode-ingresso">
+          {% endif %}
+          <span class="codigo-ingresso">{{ ingresso.codigo }}</span>
+        </div>
+      </div>
+    {% empty %}
+      <div class="cartao text-center p-5">
+        <h2 class="h4">Você ainda não comprou ingressos</h2>
+        <a href="{% url 'home' %}" class="btn btn-arakaia mt-2">Ver eventos</a>
+      </div>
+    {% endfor %}
+
+    {% if ingressos %}
+      <p class="texto-suave small">Mostre o QR code na entrada do evento. Cada ingresso vale para uma pessoa.</p>
+    {% endif %}
+  </div>
+{% endblock %}

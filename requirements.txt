@@ -1,0 +1,5 @@
+Django>=5.2,<5.3
+Pillow>=11.0
+qrcode>=8.0
+django-environ>=0.11
+psycopg[binary]>=3.2

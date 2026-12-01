@@ -1,0 +1,16 @@
+{% comment %}
+  Cartão de um evento na lista. Espera a variável "evento" no contexto.
+{% endcomment %}
+<a href="{{ evento.get_url }}" class="cartao cartao-evento d-flex flex-column">
+  {% if evento.imagem %}
+    <img src="{{ evento.imagem.url }}" alt="Imagem do evento {{ evento.titulo }}">
+  {% else %}
+    <div class="sem-imagem">Sem imagem</div>
+  {% endif %}
+  <div class="p-3 d-flex flex-column gap-1">
+    <span class="badge text-bg-light border align-self-start">{{ evento.categoria.nome }}</span>
+    <span class="data-evento">{{ evento.data|date:"D, d/m/Y · H\hi" }}</span>
+    <h3 class="h5 mb-0">{{ evento.titulo }}</h3>
+    <span class="texto-suave">{{ evento.local }} · {{ evento.cidade }}</span>
+  </div>
+</a>

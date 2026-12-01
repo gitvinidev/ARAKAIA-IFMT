@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  Views: eventos.views.novo_evento(request) e editar_evento(request, id)
+  Contexto:
+    - form: EventoForm (campos titulo, descricao, categoria, imagem, data, local, cidade)
+    - evento: o Evento sendo editado, ou None ao criar
+  O form usa enctype="multipart/form-data" por causa da imagem;
+  na view: EventoForm(request.POST, request.FILES, instance=evento).
+{% endcomment %}
+
+{% block titulo %}{% if evento %}Editar evento{% else %}Criar evento{% endif %}{% endblock %}
+
+{% block content %}
+  <a href="{% url 'meus_eventos' %}" class="fw-semibold">Voltar para Meus eventos</a>
+  <h1 class="display-6 mt-1 mb-4">{% if evento %}Editar evento{% else %}Criar evento{% endif %}</h1>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <form method="post" enctype="multipart/form-data" class="cartao p-4 d-flex flex-column gap-3" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger mb-0">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div>
+          <label for="{{ form.titulo.id_for_label }}" class="form-label fw-semibold">Título do evento</label>
+          {{ form.titulo }}
+          {% for erro in form.titulo.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
+        </div>
+
+        <div>
+          <label for="{{ form.categoria.id_for_label }}" class="form-label fw-semibold">Categoria</label>
+          {{ form.categoria }}
+          {% for erro in form.categoria.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
+        </div>
+
+        <div>
+          <label for="{{ form.descricao.id_for_label }}" class="form-label fw-semibold">Descrição</label>
+          {{ form.descricao }}
+          {% for erro in form.descricao.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
+        </div>
+
+        <div class="col-md-6 p-0">
+          <label for="{{ form.data.id_for_label }}" class="form-label fw-semibold">Data e hora</label>
+          {{ form.data }}
+          {% for erro in form.data.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ form.local.id_for_label }}" class="form-label fw-semibold">Local</label>
+            {{ form.local }}
+            {% for erro in form.local.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.cidade.id_for_label }}" class="form-label fw-semibold">Cidade</label>
+            {{ form.cidade }}
+            {% for erro in form.cidade.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <label for="{{ form.imagem.id_for_label }}" class="form-label fw-semibold">Imagem do evento</label>
+          {{ form.imagem }}
+          {% for erro in form.imagem.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
+        </div>
+
+        <div class="border-top pt-3 d-flex flex-wrap gap-2">
+          {% if evento %}
+            <button type="submit" class="btn btn-arakaia btn-lg">Salvar alterações</button>
+          {% else %}
+            <button type="submit" class="btn btn-arakaia btn-lg">Salvar e definir lotes</button>
+          {% endif %}
+          <a href="{% url 'meus_eventos' %}" class="btn btn-outline-dark btn-lg">Cancelar</a>
+        </div>
+      </form>
+    </div>
+
+    <aside class="col-lg-4">
+      <div class="cartao p-4">
+        <h2 class="h4">Status</h2>
+        {% if evento and evento.publicado %}
+          <span class="badge text-bg-success">Publicado</span>
+          <p class="texto-suave small mt-2 mb-0">O evento aparece na página inicial e está vendendo ingressos.</p>
+        {% else %}
+          <span class="badge text-bg-secondary">Rascunho</span>
+          <p class="texto-suave small mt-2 mb-0">Enquanto não for publicado, só você vê o evento. Para publicar, cadastre pelo menos um lote de ingresso.</p>
+        {% endif %}
+        {% if evento %}
+          <a href="{% url 'painel_evento' evento.id %}" class="d-inline-block mt-3 fw-semibold">Ir para os lotes</a>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  View: contas.views.login_usuario(request)
+  O form envia POST com os campos "email" e "senha"; a view lê request.POST,
+  chama auth.authenticate e auth.login. Erro de login: messages.error.
+  "next" é preenchido pelo @login_required (ex.: vindo de "Finalizar compra")
+  para a view redirecionar o usuário de volta depois do login.
+{% endcomment %}
+
+{% block titulo %}Entrar{% endblock %}
+
+{% block content %}
+  <div class="col-md-7 col-lg-5 mx-auto d-flex flex-column gap-3">
+    {% if request.GET.next %}
+      <div class="alert alert-warning mb-0">Entre na sua conta para concluir a compra. Os itens do seu carrinho continuam guardados.</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login_usuario' %}" class="cartao p-4 d-flex flex-column gap-3">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+      <h1 class="h2 mb-0">Entrar</h1>
+
+      <div>
+        <label for="email" class="form-label fw-semibold">E-mail</label>
+        <input type="email" name="email" id="email" class="form-control form-control-lg" placeholder="seuemail@exemplo.com" autocomplete="email" required>
+      </div>
+
+      <div>
+        <label for="senha" class="form-label fw-semibold">Senha</label>
+        <input type="password" name="senha" id="senha" class="form-control form-control-lg" autocomplete="current-password" required>
+      </div>
+
+      <button type="submit" class="btn btn-arakaia btn-lg">Entrar</button>
+      <p class="mb-0 text-center">Ainda não tem conta? <a href="{% url 'registrar' %}" class="fw-semibold">Criar conta</a></p>
+    </form>
+  </div>
+{% endblock %}
