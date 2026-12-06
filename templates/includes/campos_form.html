@@ -1,0 +1,18 @@
+{# desenha todos os campos de um form em sequência (não usado pelas páginas atuais) #}
+{% if form.non_field_errors %}
+    <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+{% endif %}
+{% for campo in form %}
+    {% if campo.name == 'organizador' %}
+        <div class="form-check mb-3">
+            {{ campo }}
+            <label class="form-check-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+        </div>
+    {% else %}
+        <div class="mb-3">
+            <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {{ campo }}
+            {% for erro in campo.errors %}<div class="text-danger small">{{ erro }}</div>{% endfor %}
+        </div>
+    {% endif %}
+{% endfor %}
