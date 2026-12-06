@@ -1,0 +1,4 @@
+{# um campo de formulário Django: rótulo, input (widget do forms.py) e erros de validação #}
+<label for="{{ campo.id_for_label }}" class="form-label">{{ rotulo|default:campo.label }}</label>
+{{ campo }}
+{% for erro in campo.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}

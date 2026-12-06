@@ -1,0 +1,7 @@
+<nav aria-label="Categorias" class="d-flex flex-wrap gap-2">
+    {% for item in menu_categorias %}
+        <a href="{{ item.get_url }}" class="pilula {% if item.id == categoria.id %}ativa{% endif %}" {% if item.id == categoria.id %}aria-current="page"{% endif %}>
+            {% include 'includes/icone_categoria.html' with slug=item.slug %} {{ item.nome }}
+        </a>
+    {% endfor %}
+</nav>
