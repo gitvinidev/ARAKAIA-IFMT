@@ -1,0 +1,3 @@
+# Dependências para desenvolver e testar (o requirements.txt continua sendo o da aplicação).
+-r requirements.txt
+coverage>=7.6

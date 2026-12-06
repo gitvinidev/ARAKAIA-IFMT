@@ -1,0 +1,15 @@
+# Configuração da cobertura de testes (coverage run manage.py test).
+[run]
+source = .
+branch = True
+omit =
+    venv/*
+    */migrations/*
+    manage.py
+    arakaia/asgi.py
+    arakaia/wsgi.py
+    */tests.py
+
+[report]
+show_missing = True
+skip_empty = True
