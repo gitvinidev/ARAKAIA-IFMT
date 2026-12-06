@@ -216,7 +216,7 @@ Regras:
 
 ## Pontos de contato com eventos e carrinho
 
-1. **Itens do carrinho.** O carrinho vai ter uma função que devolve os itens ativos e
+1. **Itens do carrinho.** O carrinho tem uma função que devolve os itens ativos e
    o total da sessão atual: `itens, total = itens_do_carrinho(request)`, em
    `carrinho/views.py`. O `finalizar_compra` e o `confirmar_pagamento` usam essa
    função em vez de consultar o carrinho direto.
@@ -225,6 +225,7 @@ Regras:
    `_carrinho_id` do carrinho guarda o próprio id dentro da sessão
    (`request.session['carrinho_id']`) em vez de usar a `session_key`. Assim o
    carrinho continua o mesmo depois que o participante entra para finalizar a compra.
+   O `login_usuario` só precisa chamar `auth.login`; não precisa mexer no carrinho.
 3. **Model Pedido.** Só a aplicação `pedidos` mexe nele. Os campos do cancelamento
    entram numa migration própria; antes de criar, dar `git pull` na `develop` para
    não gerar duas migrations com o mesmo número.
@@ -233,6 +234,52 @@ Regras:
 5. **Nomes de URL usados pelo código da outra parte:** `detalhe_evento` e
    `eventos_por_categoria` (nos `get_url()` dos models), `home`, `ver_carrinho`,
    `adicionar_carrinho`, `diminuir_carrinho` e `remover_item`.
+
+## O que mudou em eventos, carrinho e categorias
+
+Essas três aplicações já estão programadas, com as funcionalidades que entraram na
+versão 2.1 do Documento de Visão. O que afeta `contas` e `pedidos`:
+
+1. **Virada de lote.** O `Lote` ganhou o campo `apos_anterior` e o método
+   `liberado()`: um lote marcado só é vendido depois que o lote anterior esgota.
+2. **Eventos encerrados.** O `Evento` ganhou o método `encerrado()`: depois da data,
+   o evento sai das listas e o carrinho não aceita mais ingressos dele.
+3. **Destaque.** O `Evento` ganhou o campo `destaque`, marcado pelo administrador.
+4. **Lista de participantes.** O organizador vê quem comprou ingressos para o evento
+   dele (`eventos/<id>/participantes/`), lendo `Ingresso` e `Pedido` sem alterar nada.
+5. **Categoria sem imagem.** O campo `imagem` da `Categoria` saiu; o ícone vem do slug.
+
+Migrations novas: `categorias/0002_remove_categoria_imagem` e
+`eventos/0002_evento_destaque_lote_apos_anterior`. Depois do `git pull`, rodar
+`python manage.py migrate`.
+
+### O que falta em contas e pedidos por causa disso
+
+- **confirmar_pagamento:** além da quantidade, recusar o item se
+  `not lote.evento.publicado`, `lote.evento.encerrado()` ou `not lote.liberado()`,
+  com `messages.error` explicando o motivo e voltando para `finalizar_compra`, como
+  já acontece quando falta quantidade.
+- **meus_ingressos:** separar os ingressos em próximos (`lote__evento__data__gte=agora`,
+  do mais perto para o mais longe) e já realizados (do mais recente para o mais antigo).
+  Os realizados aparecem com o selo "Realizado" e sem o botão do QR code.
+- **virar_organizador** (`contas/organizador/`, nome `virar_organizador`): quem já tem
+  conta de participante ativa a área de organizador na mesma conta, com uma tela de
+  confirmação (GET) e `request.user.organizador = True` no POST, redirecionando para
+  `meus_eventos`. Template `contas/virar_organizador.html`.
+- Quando a rota `virar_organizador` existir, trocar dois pontos provisórios de
+  `eventos`: o redirecionamento de `meus_eventos` e `novo_evento` para participante
+  (hoje vai para `home`) e o botão "Quero vender ingressos" da `home.html` (hoje só
+  aparece para quem não está logado e leva ao `registrar`).
+- **Estilo.** O `static/css/arakaia.css` foi trocado pela versão nova do visual. Os
+  templates de `contas` e `pedidos` continuam funcionando; vale revisar o visual deles.
+
+### Rotas que eventos usa da outra parte
+
+O `navbar.html` e os templates de eventos e carrinho usam `login_usuario`,
+`logout_usuario`, `registrar`, `meus_ingressos`, `finalizar_compra` e
+`confirmar_pagamento`. Enquanto esses nomes não existirem, as páginas dão
+`NoReverseMatch`. Os testes de `eventos`, `carrinho` e `categorias` usam rotas
+provisórias (em `eventos/tests.py`) e não dependem disso.
 
 ## Testes
 
