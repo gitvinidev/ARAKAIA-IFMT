@@ -1,97 +1,82 @@
 {% extends 'base.html' %}
-
 {% comment %}
   Views: eventos.views.novo_evento(request) e editar_evento(request, id)
   Contexto:
-    - form: EventoForm (campos titulo, descricao, categoria, imagem, data, local, cidade)
-    - evento: o Evento sendo editado, ou None ao criar
-  O form usa enctype="multipart/form-data" por causa da imagem;
-  na view: EventoForm(request.POST, request.FILES, instance=evento).
+    - form: EventoForm (titulo, descricao, categoria, imagem, data, local, cidade)
+    - evento: o Evento sendo editado (só na edição)
+    - titulo_pagina: "Novo evento" ou "Editar evento"
 {% endcomment %}
 
-{% block titulo %}{% if evento %}Editar evento{% else %}Criar evento{% endif %}{% endblock %}
+{% block titulo %}{{ titulo_pagina }}{% endblock %}
 
 {% block content %}
-  <a href="{% url 'meus_eventos' %}" class="fw-semibold">Voltar para Meus eventos</a>
-  <h1 class="display-6 mt-1 mb-4">{% if evento %}Editar evento{% else %}Criar evento{% endif %}</h1>
+<a href="{% url 'meus_eventos' %}" class="fw-semibold">Voltar para Meus eventos</a>
+<h1 class="titulo-pagina mt-1 mb-4">{{ titulo_pagina }}</h1>
 
-  <div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-8">
-      <form method="post" enctype="multipart/form-data" class="cartao p-4 d-flex flex-column gap-3" novalidate>
-        {% csrf_token %}
+        {# EventoForm (eventos/forms.py); multipart para enviar a imagem; usado por novo_evento e editar_evento #}
+        <form method="post" enctype="multipart/form-data" class="cartao p-4 d-flex flex-column gap-3">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger mb-0">{{ form.non_field_errors|join:" " }}</div>{% endif %}
 
-        {% if form.non_field_errors %}
-          <div class="alert alert-danger mb-0">{{ form.non_field_errors }}</div>
-        {% endif %}
+            <div>{% include 'includes/campo.html' with campo=form.titulo rotulo='Título do evento' %}</div>
+            <div>{% include 'includes/campo.html' with campo=form.categoria %}</div>
+            <div>{% include 'includes/campo.html' with campo=form.descricao %}</div>
+            <div class="col-md-6">{% include 'includes/campo.html' with campo=form.data %}</div>
 
-        <div>
-          <label for="{{ form.titulo.id_for_label }}" class="form-label fw-semibold">Título do evento</label>
-          {{ form.titulo }}
-          {% for erro in form.titulo.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
-        </div>
+            <fieldset>
+                <legend class="fs-6 fw-bold titulo">Onde</legend>
+                <div class="row g-3">
+                    <div class="col-md-6">{% include 'includes/campo.html' with campo=form.local %}</div>
+                    <div class="col-md-6">{% include 'includes/campo.html' with campo=form.cidade %}</div>
+                </div>
+            </fieldset>
 
-        <div>
-          <label for="{{ form.categoria.id_for_label }}" class="form-label fw-semibold">Categoria</label>
-          {{ form.categoria }}
-          {% for erro in form.categoria.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
-        </div>
+            <div>
+                <label for="{{ form.imagem.id_for_label }}" class="form-label">Imagem do evento</label>
+                <div class="envio-imagem">
+                    <i class="bi bi-upload fs-2 icone-info"></i>
+                    <p class="texto-suave small mb-2">Escolha um arquivo JPG ou PNG, ou arraste para o campo abaixo.</p>
+                    {{ form.imagem }}
+                </div>
+                {% for erro in form.imagem.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
+            </div>
 
-        <div>
-          <label for="{{ form.descricao.id_for_label }}" class="form-label fw-semibold">Descrição</label>
-          {{ form.descricao }}
-          {% for erro in form.descricao.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
-        </div>
-
-        <div class="col-md-6 p-0">
-          <label for="{{ form.data.id_for_label }}" class="form-label fw-semibold">Data e hora</label>
-          {{ form.data }}
-          {% for erro in form.data.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
-        </div>
-
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label for="{{ form.local.id_for_label }}" class="form-label fw-semibold">Local</label>
-            {{ form.local }}
-            {% for erro in form.local.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
-          </div>
-          <div class="col-md-6">
-            <label for="{{ form.cidade.id_for_label }}" class="form-label fw-semibold">Cidade</label>
-            {{ form.cidade }}
-            {% for erro in form.cidade.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
-          </div>
-        </div>
-
-        <div>
-          <label for="{{ form.imagem.id_for_label }}" class="form-label fw-semibold">Imagem do evento</label>
-          {{ form.imagem }}
-          {% for erro in form.imagem.errors %}<div class="text-danger small fw-semibold">{{ erro }}</div>{% endfor %}
-        </div>
-
-        <div class="border-top pt-3 d-flex flex-wrap gap-2">
-          {% if evento %}
-            <button type="submit" class="btn btn-arakaia btn-lg">Salvar alterações</button>
-          {% else %}
-            <button type="submit" class="btn btn-arakaia btn-lg">Salvar e definir lotes</button>
-          {% endif %}
-          <a href="{% url 'meus_eventos' %}" class="btn btn-outline-dark btn-lg">Cancelar</a>
-        </div>
-      </form>
+            <div class="border-top pt-3 d-flex flex-wrap gap-2">
+                {% if evento %}
+                    <button type="submit" class="btn btn-arakaia btn-lg">Salvar alterações</button>
+                    <a href="{% url 'painel_evento' evento.id %}" class="btn btn-contorno btn-lg">Cancelar</a>
+                    <a href="{% url 'excluir_evento' evento.id %}" class="btn btn-outline-danger btn-lg ms-md-auto">Excluir evento</a>
+                    <p class="texto-suave small mb-0 w-100">Um evento que já tem ingressos vendidos não pode ser excluído.</p>
+                {% else %}
+                    <button type="submit" class="btn btn-arakaia btn-lg">Salvar rascunho e definir lotes</button>
+                    <a href="{% url 'meus_eventos' %}" class="btn btn-contorno btn-lg">Cancelar</a>
+                    <p class="texto-suave small mb-0 w-100">Para publicar, cadastre pelo menos um lote de ingressos depois de salvar.</p>
+                {% endif %}
+            </div>
+        </form>
     </div>
 
-    <aside class="col-lg-4">
-      <div class="cartao p-4">
-        <h2 class="h4">Status</h2>
-        {% if evento and evento.publicado %}
-          <span class="badge text-bg-success">Publicado</span>
-          <p class="texto-suave small mt-2 mb-0">O evento aparece na página inicial e está vendendo ingressos.</p>
-        {% else %}
-          <span class="badge text-bg-secondary">Rascunho</span>
-          <p class="texto-suave small mt-2 mb-0">Enquanto não for publicado, só você vê o evento. Para publicar, cadastre pelo menos um lote de ingresso.</p>
-        {% endif %}
-        {% if evento %}
-          <a href="{% url 'painel_evento' evento.id %}" class="d-inline-block mt-3 fw-semibold">Ir para os lotes</a>
-        {% endif %}
-      </div>
+    <aside class="col-lg-4 d-flex flex-column gap-3">
+        <section class="cartao p-4">
+            <h2 class="h4">Status</h2>
+            {% if evento.publicado %}
+                <span class="selo selo-publicado">Publicado</span>
+                <p class="texto-suave small mt-2 mb-0">O evento aparece na página inicial e está vendendo ingressos.</p>
+            {% else %}
+                <span class="selo selo-rascunho">Rascunho</span>
+                <p class="texto-suave small mt-2 mb-0">Enquanto não for publicado, só você vê o evento.</p>
+            {% endif %}
+        </section>
+        <section class="cartao p-4">
+            <h2 class="h4">Para publicar</h2>
+            <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+                <li><i class="bi {% if evento %}bi-check-lg text-success{% else %}bi-x-lg text-danger{% endif %} me-2"></i>Dados do evento salvos</li>
+                <li><i class="bi {% if evento and evento.lote_set.exists %}bi-check-lg text-success{% else %}bi-x-lg text-danger{% endif %} me-2"></i>Pelo menos um lote de ingressos</li>
+            </ul>
+            {% if evento %}<a href="{% url 'painel_evento' evento.id %}" class="d-inline-block mt-3 fw-semibold">Ir para os lotes</a>{% endif %}
+        </section>
     </aside>
-  </div>
+</div>
 {% endblock %}

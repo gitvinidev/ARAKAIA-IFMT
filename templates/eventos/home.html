@@ -1,55 +1,83 @@
 {% extends 'base.html' %}
-
 {% comment %}
   View: eventos.views.home(request, categoria_slug=None)
   Contexto:
-    - eventos: eventos publicados (filtrados pela categoria, se houver)
+    - destaque: evento do topo (marcado pelo admin ou o próximo); None na página de categoria
+    - eventos: eventos publicados que ainda não aconteceram (filtrados pela categoria, se houver)
+    - quantidade: total de eventos da lista
     - categoria: a Categoria escolhida no menu, ou None na página inicial
 {% endcomment %}
 
 {% block titulo %}{% if categoria %}{{ categoria.nome }}{% else %}Eventos{% endif %}{% endblock %}
 
 {% block content %}
-  <div class="mb-4">
-    {% if categoria %}
-      <a href="{% url 'home' %}" class="fw-semibold">Todos os eventos</a>
-      <h1 class="display-6 mt-1 mb-1">{{ categoria.nome }}</h1>
-      {% if categoria.descricao %}<p class="texto-suave mb-1">{{ categoria.descricao }}</p>{% endif %}
-    {% else %}
-      <h1 class="display-6 mb-1">Próximos eventos</h1>
+<div class="d-flex flex-column gap-5">
+    {# destaque, eventos e categoria vêm da view home #}
+    {% if destaque %}
+        <section class="row g-4 align-items-center" aria-labelledby="destaque">
+            <div class="col-lg-6 d-flex flex-column align-items-start gap-3">
+                <span class="selo selo-destaque">Em destaque</span>
+                <h1 id="destaque" class="titulo-grande mb-0">{{ destaque.titulo }}</h1>
+                <p class="fs-5 texto-suave mb-0">{{ destaque.data|date:"l, d/m/Y · H:i" }} &middot; {{ destaque.local }}, {{ destaque.cidade }}</p>
+                <p class="fs-5 mb-0">{{ destaque.descricao|truncatewords:30 }}</p>
+                <div class="d-flex flex-wrap align-items-center gap-3">
+                    <a href="{{ destaque.get_url }}" class="btn btn-arakaia btn-lg">Ver ingressos</a>
+                    <span class="fw-semibold">{{ destaque.texto_preco }}</span>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <a href="{{ destaque.get_url }}" class="imagem-destaque text-decoration-none">
+                    {% if destaque.imagem %}
+                        <img src="{{ destaque.imagem.url }}" alt="Imagem do evento {{ destaque.titulo }}">
+                    {% else %}
+                        {% include 'includes/icone_categoria.html' with slug=destaque.categoria.slug %}
+                    {% endif %}
+                </a>
+            </div>
+        </section>
     {% endif %}
-    <p class="texto-suave fw-semibold mb-0">{{ eventos|length }} evento{{ eventos|length|pluralize }} publicado{{ eventos|length|pluralize }}</p>
-  </div>
 
-  <div class="d-flex flex-wrap gap-2 mb-4">
-    {% for item in categorias %}
-      <a href="{{ item.get_url }}" class="btn {% if categoria and item.id == categoria.id %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill">{{ item.nome }}</a>
-    {% endfor %}
-  </div>
-
-  {% if eventos %}
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-      {% for evento in eventos %}
-        <div class="col">
-          {% include 'includes/cartao_evento.html' %}
+    {% if categoria %}
+        <div>
+            <a href="{% url 'home' %}" class="fw-semibold">Início</a>
+            <h1 class="titulo-pagina mt-1">{{ categoria.nome }}</h1>
+            {% if categoria.descricao %}<p class="texto-suave mb-1">{{ categoria.descricao }}</p>{% endif %}
+            <p class="texto-suave fw-semibold mb-3">{{ quantidade }} evento{{ quantidade|pluralize }} publicado{{ quantidade|pluralize }}</p>
+            {% include 'includes/pilulas_categorias.html' %}
         </div>
-      {% endfor %}
-    </div>
-  {% else %}
-    <div class="cartao text-center p-5">
-      <h2 class="h4">Nenhum evento publicado{% if categoria %} nesta categoria{% endif %}</h2>
-      <p class="texto-suave">Escolha outra categoria ou volte mais tarde.</p>
-      <a href="{% url 'home' %}" class="btn btn-arakaia">Ver todos os eventos</a>
-    </div>
-  {% endif %}
+    {% elif menu_categorias %}
+        <section>
+            <h2 class="h3 mb-3">Categorias</h2>
+            {% include 'includes/pilulas_categorias.html' %}
+        </section>
+    {% endif %}
 
-  {% if not user.is_authenticated or not user.organizador %}
-    <section class="cartao p-4 mt-5 d-flex flex-wrap justify-content-between align-items-center gap-3">
-      <div>
-        <h2 class="h4 mb-1">Organiza eventos?</h2>
-        <p class="texto-suave mb-0">Crie sua conta de organizador, cadastre o evento e os lotes de ingresso e publique quando estiver pronto.</p>
-      </div>
-      <a href="{% url 'registrar' %}" class="btn btn-arakaia">Quero vender ingressos</a>
+    <section>
+        {% if not categoria %}<h2 class="h3 mb-3">Próximos eventos</h2>{% endif %}
+        {% if eventos %}
+            <div class="grade-eventos">
+                {% for evento in eventos %}
+                    <div class="col">{% include 'includes/cartao_evento.html' %}</div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="cartao text-center p-5">
+                <i class="bi bi-calendar-x display-5 icone-info"></i>
+                <h2 class="h4 mt-2">Nenhum evento publicado{% if categoria %} nesta categoria{% endif %}</h2>
+                <p class="texto-suave">{% if categoria %}Escolha outra categoria acima ou volte para a página inicial.{% else %}Volte mais tarde.{% endif %}</p>
+                {% if categoria %}<a href="{% url 'home' %}" class="btn btn-arakaia">Ver todos os eventos</a>{% endif %}
+            </div>
+        {% endif %}
     </section>
-  {% endif %}
+
+    {% if not user.is_authenticated %}
+        <section class="chamada d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="col-lg-8">
+                <h2 class="h3">Organiza eventos?</h2>
+                <p class="mb-0">Crie sua conta de organizador, cadastre o evento e os lotes de ingresso e publique quando estiver pronto.</p>
+            </div>
+            <a href="{% url 'registrar' %}" class="btn btn-amarelo btn-lg">Quero vender ingressos</a>
+        </section>
+    {% endif %}
+</div>
 {% endblock %}

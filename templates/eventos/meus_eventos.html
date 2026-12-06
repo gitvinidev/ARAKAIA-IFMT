@@ -1,68 +1,54 @@
 {% extends 'base.html' %}
-
 {% comment %}
   View: eventos.views.meus_eventos(request)  (@login_required, só organizador)
   Contexto:
-    - eventos: eventos do organizador logado (Evento.objects.filter(organizador=request.user))
+    - eventos: eventos do organizador logado
 {% endcomment %}
 
 {% block titulo %}Meus eventos{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-      <h1 class="display-6 mb-0">Meus eventos</h1>
-      <p class="texto-suave mb-0">Eventos de {{ user.nome }} {{ user.sobrenome }}</p>
+        <h1 class="titulo-pagina">Meus eventos</h1>
+        <p class="texto-suave mb-0">Eventos de {{ user.nome }} {{ user.sobrenome }}</p>
     </div>
-    <a href="{% url 'novo_evento' %}" class="btn btn-arakaia btn-lg">Criar evento</a>
-  </div>
+    <a href="{% url 'novo_evento' %}" class="btn btn-arakaia btn-lg"><i class="bi bi-plus-lg"></i> Criar evento</a>
+</div>
 
-  {% if eventos %}
+{% if eventos %}
     <div class="cartao table-responsive">
-      <table class="table align-middle mb-0">
-        <thead class="table-light">
-          <tr>
-            <th scope="col">Evento</th>
-            <th scope="col">Data</th>
-            <th scope="col">Status</th>
-            <th scope="col">Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for evento in eventos %}
-            <tr>
-              <td><strong>{{ evento.titulo }}</strong><br><span class="small texto-suave">{{ evento.local }} · {{ evento.cidade }}</span></td>
-              <td class="text-nowrap">{{ evento.data|date:"d/m/Y" }}</td>
-              <td>
-                {% if evento.publicado %}
-                  <span class="badge text-bg-success">Publicado</span>
-                {% else %}
-                  <span class="badge text-bg-secondary">Rascunho</span>
-                {% endif %}
-              </td>
-              <td>
-                <div class="d-flex flex-wrap gap-3">
-                  <a href="{% url 'editar_evento' evento.id %}" class="fw-semibold">Editar</a>
-                  <a href="{% url 'painel_evento' evento.id %}" class="fw-semibold">Lotes</a>
-                  {% if evento.publicado %}
-                    <a href="{{ evento.get_url }}" class="fw-semibold">Ver página</a>
-                  {% endif %}
-                  <form method="post" action="{% url 'excluir_evento' evento.id %}" onsubmit="return confirm('Excluir o evento {{ evento.titulo|escapejs }}?');">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-link p-0 fw-semibold text-danger">Excluir</button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th scope="col">Evento</th><th scope="col">Data</th><th scope="col">Status</th><th scope="col">Ações</th></tr>
+            </thead>
+            <tbody>
+                {% for evento in eventos %}
+                    <tr>
+                        <td><strong>{{ evento.titulo }}</strong><br><span class="small texto-suave">{{ evento.local }} &middot; {{ evento.cidade }}</span></td>
+                        <td class="text-nowrap">{{ evento.data|date:"d/m/Y" }}</td>
+                        <td>
+                            {% if evento.encerrado %}<span class="selo selo-esgotado">Encerrado</span>{% elif evento.publicado %}<span class="selo selo-publicado">Publicado</span>{% else %}<span class="selo selo-rascunho">Rascunho</span>{% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-3 fw-semibold">
+                                <a href="{% url 'editar_evento' evento.id %}">Editar</a>
+                                <a href="{% url 'painel_evento' evento.id %}">Lotes</a>
+                                {% if evento.publicado %}<a href="{{ evento.get_url }}">Ver página</a>{% endif %}
+                                <a href="{% url 'excluir_evento' evento.id %}" class="text-danger">Excluir</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-  {% else %}
+{% else %}
     <div class="cartao text-center p-5">
-      <h2 class="h4">Você ainda não criou nenhum evento</h2>
-      <p class="texto-suave">Cadastre o evento, defina os lotes de ingresso e publique quando estiver pronto. Enquanto não for publicado, só você vê.</p>
-      <a href="{% url 'novo_evento' %}" class="btn btn-arakaia">Criar meu primeiro evento</a>
+        {% include 'includes/logo.html' with largura=88 cor='#CFC2B4' traco=3 %}
+        <h2 class="h4 mt-3">Você ainda não criou nenhum evento</h2>
+        <p class="texto-suave">Cadastre o evento, defina os lotes de ingresso e publique quando estiver pronto. Enquanto for rascunho, só você vê.</p>
+        <a href="{% url 'novo_evento' %}" class="btn btn-arakaia btn-lg">Criar meu primeiro evento</a>
     </div>
-  {% endif %}
+{% endif %}
 {% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% comment %}
+  View: eventos.views.participantes_evento(request, id)  (@login_required, só o dono do evento)
+  Contexto:
+    - evento: o Evento do organizador logado
+    - ingressos: ingressos vendidos (filtrados pela busca, se houver)
+    - total: total de ingressos vendidos do evento
+    - busca: texto digitado na busca (nome, e-mail ou código)
+{% endcomment %}
+
+{% block titulo %}Participantes de {{ evento.titulo }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <a href="{% url 'painel_evento' evento.id %}" class="fw-semibold">Voltar para os lotes</a>
+        <h1 class="titulo-pagina mt-1">Participantes</h1>
+        <p class="texto-suave mb-0">{{ evento.titulo }} &middot; {{ evento.data|date:"d/m/Y · H:i" }} &middot;
+            <strong>{{ total }} ingresso{{ total|pluralize }} vendido{{ total|pluralize }}</strong></p>
+    </div>
+</div>
+
+{% if total %}
+    {# GET ?busca=...: filtrado em participantes_evento #}
+    <form method="get" class="d-flex flex-wrap gap-2 mb-3" role="search">
+        <label for="busca" class="visually-hidden">Buscar por nome, e-mail ou código</label>
+        <input type="search" id="busca" name="busca" value="{{ busca }}" class="form-control form-control-lg" style="max-width: 420px" placeholder="Buscar por nome, e-mail ou código">
+        <button type="submit" class="btn btn-arakaia btn-lg">Buscar</button>
+        {% if busca %}<a href="{% url 'participantes_evento' evento.id %}" class="btn btn-contorno btn-lg">Limpar</a>{% endif %}
+    </form>
+
+    {% if busca %}<p class="texto-suave">{{ ingressos|length }} resultado{{ ingressos|length|pluralize }} para "{{ busca }}".</p>{% endif %}
+
+    <div class="cartao table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Lote</th><th scope="col">Código do ingresso</th><th scope="col">Pedido</th><th scope="col">Compra</th></tr>
+            </thead>
+            <tbody>
+                {% for ingresso in ingressos %}
+                    <tr>
+                        <td><strong>{{ ingresso.pedido.usuario.nome }} {{ ingresso.pedido.usuario.sobrenome }}</strong></td>
+                        <td>{{ ingresso.pedido.usuario.email }}</td>
+                        <td>{{ ingresso.lote.nome }}</td>
+                        <td><span class="codigo-ingresso small">{{ ingresso.codigo }}</span></td>
+                        <td>nº {{ ingresso.pedido.id }}</td>
+                        <td>{{ ingresso.pedido.data|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="texto-suave">Nenhum participante encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="small texto-suave mt-3">Use os e-mails só para assuntos deste evento (por exemplo, avisar sobre mudança de data ou local). Uma pessoa que comprou mais de um ingresso aparece uma vez para cada ingresso.</p>
+{% else %}
+    <div class="cartao text-center p-5">
+        <i class="bi bi-people display-5 icone-info"></i>
+        <h2 class="h4 mt-2">Nenhum ingresso vendido ainda</h2>
+        <p class="texto-suave mb-0">Quando alguém comprar, o nome aparece aqui.</p>
+    </div>
+{% endif %}
+{% endblock %}

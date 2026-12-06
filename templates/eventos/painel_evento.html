@@ -1,87 +1,89 @@
 {% extends 'base.html' %}
-
 {% comment %}
   View: eventos.views.painel_evento(request, id)  (@login_required, só o dono do evento)
   Contexto:
     - evento: o Evento do organizador logado
     - lotes: os lotes do evento
-  Excluir lote que já tem ingresso vendido: o on_delete=PROTECT de Ingresso -> Lote
-  gera ProtectedError; a view trata e manda uma mensagem de erro (includes/mensagens.html).
 {% endcomment %}
 
 {% block titulo %}Lotes de {{ evento.titulo }}{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div>
-      <a href="{% url 'meus_eventos' %}" class="fw-semibold">Voltar para Meus eventos</a>
-      <h1 class="display-6 mt-1 mb-1">Lotes de ingresso</h1>
-      <p class="texto-suave mb-0">
-        {{ evento.titulo }} · {{ evento.data|date:"d/m/Y" }} ·
-        {% if evento.publicado %}
-          <span class="badge text-bg-success">Publicado</span>
-        {% else %}
-          <span class="badge text-bg-secondary">Rascunho</span>
-        {% endif %}
-      </p>
+        <a href="{% url 'meus_eventos' %}" class="fw-semibold">Voltar para Meus eventos</a>
+        <h1 class="titulo-pagina mt-1">Lotes de ingresso</h1>
+        <p class="texto-suave mb-0">
+            {{ evento.titulo }} &middot; {{ evento.data|date:"d/m/Y" }} &middot;
+            {% if evento.publicado %}<span class="selo selo-publicado">Publicado</span>{% else %}<span class="selo selo-rascunho">Rascunho</span>{% endif %}
+        </p>
     </div>
-    <a href="{% url 'novo_lote' evento.id %}" class="btn btn-arakaia btn-lg">Novo lote</a>
-  </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'participantes_evento' evento.id %}" class="btn btn-contorno btn-lg"><i class="bi bi-people"></i> Participantes</a>
+        <a href="{% url 'editar_evento' evento.id %}" class="btn btn-contorno btn-lg">Editar evento</a>
+        <a href="{% url 'excluir_evento' evento.id %}" class="btn btn-outline-danger btn-lg">Excluir</a>
+        <a href="{% url 'novo_lote' evento.id %}" class="btn btn-arakaia btn-lg"><i class="bi bi-plus-lg"></i> Novo lote</a>
+    </div>
+</div>
 
-  {% if lotes %}
+{% if lotes %}
     <div class="cartao table-responsive">
-      <table class="table align-middle mb-0">
-        <thead class="table-light">
-          <tr>
-            <th scope="col">Lote</th>
-            <th scope="col">Preço</th>
-            <th scope="col">Quantidade disponível</th>
-            <th scope="col">Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for lote in lotes %}
-            <tr>
-              <td>
-                <strong>{{ lote.nome }}</strong><br>
-                <span class="small texto-suave">{% if lote.esgotado %}Esgotado{% else %}À venda{% endif %}</span>
-              </td>
-              <td>R$ {{ lote.preco }}</td>
-              <td>{{ lote.quantidade }}</td>
-              <td>
-                <div class="d-flex flex-wrap gap-3">
-                  <a href="{% url 'editar_lote' lote.id %}" class="fw-semibold">Editar</a>
-                  <form method="post" action="{% url 'excluir_lote' lote.id %}" onsubmit="return confirm('Excluir o lote {{ lote.nome|escapejs }}?');">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-link p-0 fw-semibold text-danger">Excluir</button>
-                  </form>
-                </div>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr><th scope="col">Lote</th><th scope="col">Preço</th><th scope="col">Quantidade disponível</th><th scope="col">Vendidos</th><th scope="col">Ações</th></tr>
+            </thead>
+            <tbody>
+                {# lotes vem de painel_evento; esgotado/liberado são métodos do model Lote #}
+                {% for lote in lotes %}
+                    {% with vendidos=lote.ingresso_set.count %}
+                    <tr>
+                        <td><strong>{{ lote.nome }}</strong><br><span class="small texto-suave">{% if lote.esgotado %}Esgotado{% elif not lote.liberado %}Aguardando o lote anterior esgotar{% else %}À venda{% endif %}</span></td>
+                        <td>{% if lote.preco == 0 %}Gratuito{% else %}R$ {{ lote.preco }}{% endif %}</td>
+                        <td>{{ lote.quantidade }}</td>
+                        <td>{{ vendidos }}</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-3 fw-semibold">
+                                <a href="{% url 'editar_lote' lote.id %}">Editar</a>
+                                {% if vendidos %}
+                                    <span class="texto-suave" title="Este lote já tem ingressos vendidos e não pode ser excluído.">Excluir <i class="bi bi-lock"></i></span>
+                                {% else %}
+                                    <a href="{% url 'excluir_lote' lote.id %}" class="text-danger">Excluir</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endwith %}
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-  {% else %}
+{% else %}
     <div class="cartao text-center p-5">
-      <h2 class="h4">Este evento ainda não tem lotes</h2>
-      <p class="texto-suave">Um lote é um grupo de ingressos com o mesmo nome, preço e quantidade. Por exemplo: "1º lote" ou "Meia-entrada".</p>
-      <a href="{% url 'novo_lote' evento.id %}" class="btn btn-arakaia">Criar o primeiro lote</a>
+        {% include 'includes/logo.html' with largura=80 cor='#CFC2B4' traco=3 %}
+        <h2 class="h4 mt-3">Este evento ainda não tem lotes</h2>
+        <p class="texto-suave">Um lote é um grupo de ingressos com o mesmo nome, preço e quantidade. Por exemplo: "1º lote" ou "Meia-entrada".</p>
+        <a href="{% url 'novo_lote' evento.id %}" class="btn btn-arakaia btn-lg">Criar o primeiro lote</a>
     </div>
-  {% endif %}
+{% endif %}
 
-  {% if not evento.publicado %}
-    <section class="cartao p-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
-      {% if lotes %}
-        <p class="texto-suave mb-0">Tudo pronto: o evento já tem lote de ingresso e pode ser publicado.</p>
+<section class="cartao p-4 mt-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <p class="texto-suave mb-0">
+        {% if evento.publicado %}O evento está publicado. <a href="{{ evento.get_url }}" class="fw-semibold">Ver página pública</a>
+        {% elif lotes %}Tudo pronto: o evento já tem lote de ingresso e pode ser publicado.
+        {% else %}Cadastre pelo menos um lote de ingressos para publicar o evento.{% endif %}
+    </p>
+    {% if evento.publicado or lotes %}
+        {# POST para publicar_evento: publica ou despublica #}
         <form method="post" action="{% url 'publicar_evento' evento.id %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-success btn-lg fw-bold">Publicar evento</button>
+            {% csrf_token %}
+            {% if evento.publicado %}
+                <button type="submit" class="btn btn-contorno btn-lg">Despublicar</button>
+            {% else %}
+                <button type="submit" class="btn btn-verde btn-lg">Publicar evento</button>
+            {% endif %}
         </form>
-      {% else %}
-        <p class="texto-suave mb-0">Cadastre pelo menos um lote de ingressos para publicar o evento.</p>
-        <button type="button" class="btn btn-secondary btn-lg" disabled>Publicar evento</button>
-      {% endif %}
-    </section>
-  {% endif %}
+    {% else %}
+        <button type="button" class="btn btn-desligado btn-lg" disabled>Publicar evento</button>
+    {% endif %}
+</section>
 {% endblock %}
