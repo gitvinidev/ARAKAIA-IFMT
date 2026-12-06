@@ -8,7 +8,6 @@ class Categoria(models.Model):
     nome = models.CharField(max_length=50, unique=True)
     slug = models.SlugField(max_length=100, unique=True)
     descricao = models.TextField(blank=True)
-    imagem = models.ImageField(upload_to='fotos/categorias', blank=True)
 
     class Meta:
         verbose_name = 'categoria'
