@@ -3,10 +3,18 @@ from django.contrib import admin
 from .models import Evento, Lote
 
 
+# lotes editados dentro da página do evento no admin
+class LoteInline(admin.TabularInline):
+    model = Lote
+    extra = 1
+
+
 class EventoAdmin(admin.ModelAdmin):
-    list_display = ('titulo', 'categoria', 'organizador', 'data', 'cidade', 'publicado')
-    list_filter = ('publicado', 'categoria')
     prepopulated_fields = {'slug': ('titulo',)}
+    list_display = ('titulo', 'categoria', 'data', 'cidade', 'organizador', 'publicado', 'destaque')
+    list_editable = ('destaque',)  # o admin marca o destaque direto na lista
+    list_filter = ('publicado', 'destaque', 'categoria')
+    inlines = [LoteInline]
 
 
 class LoteAdmin(admin.ModelAdmin):

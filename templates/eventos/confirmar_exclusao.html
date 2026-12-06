@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% comment %}
+  Views: eventos.views.excluir_evento(request, id) e excluir_lote(request, id)
+  Contexto:
+    - objeto: o Evento ou o Lote a excluir
+    - tipo: "o evento" ou "o lote"
+    - voltar: id do evento, para o botão Cancelar
+{% endcomment %}
+
+{% block titulo %}Confirmar exclusão{% endblock %}
+
+{% block content %}
+<div class="col-lg-6 mx-auto">
+    <div class="cartao p-4 text-center">
+        <i class="bi bi-trash3 display-5 text-danger"></i>
+        <h1 class="h3 mt-2">Confirmar exclusão</h1>
+        <p>Tem certeza de que quer excluir {{ tipo }} <strong>{{ objeto }}</strong>? Esta ação não pode ser desfeita.</p>
+        {# o POST confirma a exclusão em excluir_evento ou excluir_lote #}
+        <form method="post" class="d-flex flex-wrap justify-content-center gap-2">
+            {% csrf_token %}
+            <a href="{% url 'painel_evento' voltar %}" class="btn btn-contorno btn-lg">Cancelar</a>
+            <button type="submit" class="btn btn-danger btn-lg">Sim, excluir</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

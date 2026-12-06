@@ -75,9 +75,9 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                # Processadores do Arakaia (ativar quando forem codificados):
-                # 'categorias.context_processors.menu_categorias',
-                # 'carrinho.context_processors.contador_carrinho',
+                # Processadores do Arakaia: menu de categorias e contador do carrinho
+                'categorias.context_processors.menu_categorias',
+                'carrinho.context_processors.contador_carrinho',
             ],
         },
     },
