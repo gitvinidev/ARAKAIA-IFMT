@@ -1,5 +1,7 @@
 # Arakaia
 
+[![CI](https://github.com/gitvinidev/ARAKAIA-IFMT/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/gitvinidev/ARAKAIA-IFMT/actions/workflows/ci.yml)
+
 Site de divulgação de eventos e venda de ingressos com QR code, feito em Django.
 Projeto da disciplina de Engenharia de Software (IFMT). O mesmo código é usado na
 disciplina de Programação Web.
@@ -100,6 +102,25 @@ cada aplicação. Os templates indicam no topo a view e as variáveis que espera
 python manage.py test
 ```
 
+Com cobertura de testes (instala o `coverage` pelo `requirements-dev.txt`):
+
+```bash
+pip install -r requirements-dev.txt
+coverage run manage.py test
+coverage report      # porcentagem por arquivo
+coverage html        # relatório em htmlcov/index.html
+```
+
+O que fica fora da medição (migrations, venv, arquivos de teste) está no `.coveragerc`.
+
+### Integração contínua
+
+A cada push e pull request para `develop` ou `main`, o GitHub Actions
+(`.github/workflows/ci.yml`) instala as dependências, sobe um PostgreSQL 17, roda o
+`manage.py check`, confere se falta alguma migration e executa os testes com cobertura.
+O resultado aparece no pull request, e o relatório fica no resumo da execução, na aba
+Actions.
+
 ## Fluxo de trabalho (Git Flow)
 
 | Branch | Para quê |
@@ -120,7 +141,7 @@ git checkout -b feature/carrinho-na-sessao
 git push -u origin feature/carrinho-na-sessao
 ```
 
-Depois abra um pull request para `develop`. O outro membro da equipe revisa antes do merge.
+Depois abra um pull request para `develop`. O merge é feito depois que o CI passa.
 
 ## Convenção de commits
 
