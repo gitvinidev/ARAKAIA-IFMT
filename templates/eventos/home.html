@@ -70,13 +70,13 @@
         {% endif %}
     </section>
 
-    {% if not user.is_authenticated %}
+    {% if not user.is_authenticated or not user.organizador %}
         <section class="chamada d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div class="col-lg-8">
                 <h2 class="h3">Organiza eventos?</h2>
                 <p class="mb-0">Crie sua conta de organizador, cadastre o evento e os lotes de ingresso e publique quando estiver pronto.</p>
             </div>
-            <a href="{% url 'registrar' %}" class="btn btn-amarelo btn-lg">Quero vender ingressos</a>
+            <a href="{% if user.is_authenticated %}{% url 'virar_organizador' %}{% else %}{% url 'registrar' %}{% endif %}" class="btn btn-amarelo btn-lg">Quero vender ingressos</a>
         </section>
     {% endif %}
 </div>

@@ -1,9 +1,7 @@
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
-from django.http import HttpResponse
 from django.test import TestCase, override_settings
-from django.urls import include, path
 from django.utils import timezone
 
 from categorias.models import Categoria
@@ -39,24 +37,8 @@ def _organizador(email):
     return conta
 
 
-# Rotas usadas nos testes. As páginas de contas e pedidos são da outra parte da
-# equipe; aqui elas viram páginas provisórias, para o menu (navbar.html) funcionar
-# mesmo antes dessas rotas existirem.
-def _provisoria(request, **kwargs):
-    return HttpResponse('Página provisória')
-
-
-urlpatterns = [
-    path('carrinho/', include('carrinho.urls')),
-    path('contas/login/', _provisoria, name='login_usuario'),
-    path('contas/logout/', _provisoria, name='logout_usuario'),
-    path('contas/registrar/', _provisoria, name='registrar'),
-    path('pedidos/finalizar/', _provisoria, name='finalizar_compra'),
-    path('pedidos/confirmar/', _provisoria, name='confirmar_pagamento'),
-    path('pedidos/meus-ingressos/', _provisoria, name='meus_ingressos'),
-    path('', include('eventos.urls')),
-]
-ROTAS_TESTE = 'eventos.tests'
+# As rotas reais do projeto (contas e pedidos já existem).
+ROTAS_TESTE = 'arakaia.urls'
 
 
 # Testes de exemplo das regras principais (o CI roda todos a cada push).

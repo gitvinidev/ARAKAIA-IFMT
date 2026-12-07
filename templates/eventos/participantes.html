@@ -3,7 +3,7 @@
   View: eventos.views.participantes_evento(request, id)  (@login_required, só o dono do evento)
   Contexto:
     - evento: o Evento do organizador logado
-    - ingressos: ingressos vendidos (filtrados pela busca, se houver)
+    - ingressos: ingressos vendidos, sem os de pedidos cancelados (filtrados pela busca, se houver)
     - total: total de ingressos vendidos do evento
     - busca: texto digitado na busca (nome, e-mail ou código)
 {% endcomment %}
