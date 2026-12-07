@@ -67,8 +67,8 @@ def meus_eventos(request):
     """Lista os eventos do organizador logado."""
     # só organizador cria eventos
     if not request.user.organizador:
-        messages.info(request, 'Para cadastrar eventos, sua conta precisa ser de organizador.')
-        return redirect('home')
+        messages.info(request, 'Para cadastrar eventos, ative a área de organizador na sua conta.')
+        return redirect('virar_organizador')
 
     # eventos do organizador logado
     eventos = Evento.objects.filter(organizador=request.user)
@@ -95,7 +95,8 @@ def participantes_evento(request, id):
     """Caso de uso 9: quem comprou ingressos, com busca por nome, e-mail ou código."""
     # lista de quem comprou ingresso; só o dono do evento vê
     evento = get_object_or_404(Evento, id=id, organizador=request.user)
-    ingressos = (Ingresso.objects.filter(lote__evento=evento)
+    # ingressos de pedidos cancelados não contam
+    ingressos = (Ingresso.objects.filter(lote__evento=evento, pedido__cancelado=False)
                  .select_related('pedido__usuario', 'lote')
                  .order_by('pedido__usuario__nome', 'pedido__usuario__sobrenome', 'id'))
     total = ingressos.count()
@@ -123,8 +124,8 @@ def novo_evento(request):
     """Caso de uso 3: cria o evento como rascunho."""
     # só organizador cria eventos
     if not request.user.organizador:
-        messages.info(request, 'Para cadastrar eventos, sua conta precisa ser de organizador.')
-        return redirect('home')
+        messages.info(request, 'Para cadastrar eventos, ative a área de organizador na sua conta.')
+        return redirect('virar_organizador')
 
     # POST: valida e salva o evento como rascunho do organizador
     if request.method == 'POST':
