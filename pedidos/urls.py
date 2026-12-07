@@ -1,6 +1,12 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
 
-from . import views  # noqa: F401
+from . import views
 
-# Rotas da aplicação pedidos (próxima etapa).
-urlpatterns = []
+# Rotas da aplicação pedidos (/pedidos/)
+urlpatterns = [
+    path('finalizar/', views.finalizar_compra, name='finalizar_compra'),
+    path('confirmar/', views.confirmar_pagamento, name='confirmar_pagamento'),
+    path('confirmacao/<int:pedido_id>/', views.confirmacao, name='confirmacao'),
+    path('meus-ingressos/', views.meus_ingressos, name='meus_ingressos'),
+    path('cancelar/<int:pedido_id>/', views.cancelar_pedido, name='cancelar_pedido'),
+]

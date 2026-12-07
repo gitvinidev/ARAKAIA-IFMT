@@ -1,0 +1,38 @@
+{# cartão de um ingresso; 'passado' e 'cancelado' escondem o QR code #}
+<div class="cartao bilhete mb-3 {% if passado or cancelado %}bilhete-passado{% endif %}">
+    <div class="bilhete-dados">
+        <span class="data-evento">{{ ingresso.lote.evento.data|date:"D, d/m/Y · H:i" }}</span>
+        <h3 class="h4 mb-1">{{ ingresso.lote.evento.titulo }}</h3>
+        <span class="texto-suave">{{ ingresso.lote.evento.local }} &middot; {{ ingresso.lote.evento.cidade }}</span><br>
+        <span><strong>{{ ingresso.lote.nome }}</strong> &middot; Pedido nº {{ ingresso.pedido.id }}</span>
+    </div>
+    <div class="bilhete-canhoto d-flex flex-column justify-content-center align-items-center gap-2">
+        <span class="codigo-ingresso">{{ ingresso.codigo }}</span>
+        {% if cancelado %}
+            <span class="selo selo-esgotado">Cancelado</span>
+        {% elif passado %}
+            <span class="selo selo-rascunho">Realizado</span>
+        {% elif ingresso.qrcode %}
+            <button type="button" class="btn btn-arakaia" data-bs-toggle="modal" data-bs-target="#qr-{{ ingresso.id }}">Ver QR code</button>
+        {% endif %}
+    </div>
+</div>
+
+{% if not passado and not cancelado and ingresso.qrcode %}
+    <div class="modal fade" id="qr-{{ ingresso.id }}" tabindex="-1" aria-labelledby="qr-titulo-{{ ingresso.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content text-center">
+                <div class="modal-header">
+                    <h2 class="modal-title h5" id="qr-titulo-{{ ingresso.id }}">{{ ingresso.lote.evento.titulo }}</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="texto-suave small">{{ ingresso.lote.evento.data|date:"d/m/Y · H:i" }} &middot; {{ ingresso.lote.nome }}</p>
+                    <img src="{{ ingresso.qrcode.url }}" class="qrcode" alt="QR code do ingresso {{ ingresso.codigo }}">
+                    <p class="codigo-ingresso">{{ ingresso.codigo }}</p>
+                    <p class="texto-suave small mb-0">Mostre este QR code na entrada do evento. Cada ingresso vale para uma pessoa.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}

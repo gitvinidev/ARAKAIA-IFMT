@@ -5,6 +5,7 @@ import qrcode
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import models
+from django.utils import timezone
 
 from eventos.models import Lote
 
@@ -17,10 +18,26 @@ class Pedido(models.Model):
     total = models.DecimalField(max_digits=10, decimal_places=2)
     pago = models.BooleanField(default=False)
 
+    # cancelamento e reembolso (simulado: o administrador marca o reembolso como feito)
+    REEMBOLSO = [
+        ('', 'Sem reembolso'),
+        ('solicitado', 'Reembolso solicitado'),
+        ('reembolsado', 'Reembolsado'),
+    ]
+    cancelado = models.BooleanField(default=False)
+    data_cancelamento = models.DateTimeField(null=True, blank=True)
+    reembolso = models.CharField(max_length=20, choices=REEMBOLSO, blank=True)
+
     class Meta:
         verbose_name = 'pedido'
         verbose_name_plural = 'pedidos'
         ordering = ['-data']
+
+    def pode_cancelar(self):
+        """Só cancela pedido ativo de evento que ainda não aconteceu."""
+        if self.cancelado:
+            return False
+        return not self.ingresso_set.filter(lote__evento__data__lte=timezone.now()).exists()
 
     def __str__(self):
         return f'Pedido {self.id}'
