@@ -13,8 +13,8 @@ disciplina de Programação Web.
 
 ## Tecnologias
 
-Python 3.12, Django 5.2, Bootstrap 5, PostgreSQL 17, pgAdmin, Docker.
-A autenticação com Authentik entra no `docker-compose.yml` numa próxima etapa.
+Python 3.12, Django 5.2, Bootstrap 5, PostgreSQL 17, pgAdmin, Docker e Authentik.
+O Authentik guarda as senhas e roda num Docker Compose próprio (veja "Login (Authentik)").
 
 O projeto roda de três jeitos, sem mudar o código:
 
@@ -163,6 +163,6 @@ Seguimos o [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0
 | `test` | testes | `test: cobre a publicação de evento sem lote` |
 | `refactor` | mudança de código sem mudar o comportamento | `refactor: separa o cálculo do total do carrinho` |
 | `style` | formatação, sem mudar o código | `style: organiza imports das views` |
-| `build` | dependências, Docker, configuração do projeto | `build: adiciona Authentik ao docker-compose` |
+| `build` | dependências, Docker, configuração do projeto | `build: adiciona o requests para a API do Authentik` |
 | `ci` | integração contínua | `ci: roda os testes no GitHub Actions` |
 | `chore` | outras tarefas de manutenção | `chore: atualiza o .gitignore` |

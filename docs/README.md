@@ -32,7 +32,7 @@ ficam no computador de quem gerou.
 
 ## arquitetura/
 
-Diagrama de arquitetura (Docker Compose, Django, PostgreSQL, pgAdmin e Authentik) e
+Diagrama de arquitetura (Docker Compose do projeto, Django, PostgreSQL, pgAdmin e o Authentik em compose próprio) e
 tabela de tecnologias com a justificativa de cada escolha.
 
 ## gestao/
@@ -42,7 +42,12 @@ tabela de tecnologias com a justificativa de cada escolha.
 | `moscow_e_historias` | Perfis de usuário, histórias com critério de aceite e priorização MoSCoW |
 | `backlog.csv` | Backlog da equipe (fica só no computador, fora do Git) |
 
+## authentik.md
+
+Como funcionam as aplicações `contas` e `pedidos` com o Authentik e o passo a passo para
+subir e configurar o Authentik (com o Mailpit para os e-mails de teste).
+
 ## contas-e-pedidos.md
 
-Guia das aplicações `contas` e `pedidos`: o que já existe, o que falta implementar
-e o que mudou nas outras aplicações.
+Guia que orientou a implementação de `contas` e `pedidos`: o que cada view faz e o que
+mudou nas outras aplicações.
