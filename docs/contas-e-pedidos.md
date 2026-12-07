@@ -1,5 +1,9 @@
 # Contas e pedidos
 
+> **Situação:** implementado nos PRs #25 (contas, pedidos e Authentik) e #26 (integração com
+> eventos e visual das telas). Este guia foi o plano da implementação; o funcionamento
+> atual e a configuração do Authentik estão em `docs/authentik.md`.
+
 O que precisa ser programado nas aplicações `contas` e `pedidos`, e onde elas se
 encontram com `eventos` e `carrinho`. Os models já estão prontos; falta o resto.
 

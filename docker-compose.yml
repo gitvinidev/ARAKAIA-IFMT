@@ -1,6 +1,6 @@
 # Ambiente do Arakaia com Docker: Django + PostgreSQL + pgAdmin.
 # Uso: cp .env.example .env  (trocar senhas)  e  docker compose up -d
-# O Authentik entra neste arquivo na etapa de autenticação.
+# O Authentik roda num Docker Compose próprio: veja docs/authentik.md.
 services:
   db:
     image: postgres:17
