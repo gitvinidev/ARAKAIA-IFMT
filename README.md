@@ -90,7 +90,7 @@ carrinho/     Carrinho e ItemCarrinho, ligados à sessão
 pedidos/      Pedido e Ingresso (código uuid4 e QR code), compra e "Meus ingressos"
 templates/    base.html, includes/ e uma pasta por aplicação
 static/       CSS do projeto
-docs/         requisitos, modelagem, backlog e BPDs
+docs/         requisitos, BPDs, modelagem, arquitetura e gestão (índice em docs/README.md)
 ```
 
 O diagrama de classes (`docs/modelagem/classes/`) mostra os models, forms e views de
