@@ -3,41 +3,90 @@
 {% comment %}
   View: pedidos.views.meus_ingressos(request)  (@login_required)
   Contexto:
-    - ingressos: Ingresso.objects.filter(pedido__usuario=request.user)
-  O QR code é a imagem gravada em ingresso.qrcode (pasta media) pelo Ingresso.gerar_qrcode().
+    - proximos: ingressos válidos de eventos que ainda vão acontecer (do mais perto ao mais longe)
+    - passados: ingressos válidos de eventos que já aconteceram (selo "Realizado", sem QR code)
+    - cancelados: ingressos de pedidos cancelados (sem QR code)
+    - pedidos: pedidos do usuário com qtd_ingressos; "Cancelar pedido" aparece quando pedido.pode_cancelar
+    - total: quantidade de ingressos do usuário
+  O cartão de cada ingresso fica em pedidos/_bilhete.html.
 {% endcomment %}
 
 {% block titulo %}Meus ingressos{% endblock %}
 
 {% block content %}
-  <div class="col-lg-9 mx-auto">
-    <h1 class="display-6 mb-1">Meus ingressos</h1>
-    <p class="texto-suave mb-4">{{ ingressos|length }} ingresso{{ ingressos|length|pluralize }} comprado{{ ingressos|length|pluralize }}. Cada um tem um código único e um QR code.</p>
+<div class="col-lg-9 mx-auto">
+    <h1 class="titulo-pagina mb-1">Meus ingressos</h1>
+    {% if total %}
+        <p class="texto-suave mb-4">{{ total }} ingresso{{ total|pluralize }} comprado{{ total|pluralize }}. Cada um tem um código único e um QR code.</p>
 
-    {% for ingresso in ingressos %}
-      <div class="cartao d-flex flex-wrap mb-3 overflow-hidden">
-        <div class="p-3 flex-grow-1">
-          <span class="data-evento">{{ ingresso.lote.evento.data|date:"D, d/m/Y · H\hi" }}</span>
-          <h2 class="h4 mb-1">{{ ingresso.lote.evento.titulo }}</h2>
-          <span class="texto-suave">{{ ingresso.lote.evento.local }} · {{ ingresso.lote.evento.cidade }}</span><br>
-          <span><strong>{{ ingresso.lote.nome }}</strong> · Pedido nº {{ ingresso.pedido.id }}</span>
-        </div>
-        <div class="p-3 border-start text-center d-flex flex-column align-items-center gap-2" style="width: 220px">
-          {% if ingresso.qrcode %}
-            <img src="{{ ingresso.qrcode.url }}" alt="QR code do ingresso {{ ingresso.codigo }}" class="qrcode-ingresso">
-          {% endif %}
-          <span class="codigo-ingresso">{{ ingresso.codigo }}</span>
-        </div>
-      </div>
-    {% empty %}
-      <div class="cartao text-center p-5">
-        <h2 class="h4">Você ainda não comprou ingressos</h2>
-        <a href="{% url 'home' %}" class="btn btn-arakaia mt-2">Ver eventos</a>
-      </div>
-    {% endfor %}
+        <section class="mb-5">
+            <h2 class="h3 mb-3">Próximos eventos</h2>
+            {# proximos e passados vêm de meus_ingressos; o cartão fica em _bilhete.html #}
+            {% for ingresso in proximos %}
+                {% include 'pedidos/_bilhete.html' with passado=False %}
+            {% empty %}
+                <p class="texto-suave">Nenhum ingresso para eventos futuros. <a href="{% url 'home' %}" class="fw-semibold">Ver eventos</a></p>
+            {% endfor %}
+        </section>
 
-    {% if ingressos %}
-      <p class="texto-suave small">Mostre o QR code na entrada do evento. Cada ingresso vale para uma pessoa.</p>
+        {% if passados %}
+            <section>
+                <h2 class="h3 mb-1">Eventos que já passaram</h2>
+                <p class="texto-suave mb-3">Ficam aqui como histórico das suas compras. O QR code não vale mais para entrar.</p>
+                {% for ingresso in passados %}
+                    {% include 'pedidos/_bilhete.html' with passado=True %}
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {% if cancelados %}
+            <section class="mt-5">
+                <h2 class="h3 mb-1">Pedidos cancelados</h2>
+                <p class="texto-suave mb-3">Estes ingressos não valem mais para entrar. O QR code foi desativado.</p>
+                {% for ingresso in cancelados %}
+                    {% include 'pedidos/_bilhete.html' with passado=False cancelado=True %}
+                {% endfor %}
+            </section>
+        {% endif %}
+
+        {# pedidos vêm de meus_ingressos; só o dono cancela, e a view confere a regra de novo no servidor #}
+        <section class="mt-5">
+            <h2 class="h3 mb-3">Meus pedidos</h2>
+            <div class="d-flex flex-column gap-2">
+                {% for pedido in pedidos %}
+                    <div class="cartao p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span>
+                            <strong>Pedido nº {{ pedido.id }}</strong> &middot; {{ pedido.data|date:"d/m/Y H:i" }} &middot;
+                            {{ pedido.qtd_ingressos }} ingresso{{ pedido.qtd_ingressos|pluralize }} &middot; R$ {{ pedido.total }}
+                        </span>
+                        <span class="d-flex flex-wrap align-items-center gap-2">
+                            {% if pedido.cancelado %}
+                                <span class="selo selo-esgotado">Cancelado</span>
+                                {% if pedido.reembolso == 'solicitado' %}
+                                    <span class="texto-suave small">Reembolso solicitado</span>
+                                {% elif pedido.reembolso == 'reembolsado' %}
+                                    <span class="texto-suave small">Reembolsado</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="selo selo-publicado">Pago</span>
+                                {% if pedido.pode_cancelar %}
+                                    <form method="post" action="{% url 'cancelar_pedido' pedido.id %}" onsubmit="return confirm('Cancelar o pedido nº {{ pedido.id }}? Os ingressos deixam de valer.');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-contorno btn-sm">Cancelar pedido</button>
+                                    </form>
+                                {% endif %}
+                            {% endif %}
+                        </span>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% else %}
+        <div class="cartao text-center p-5 mt-3">
+            <i class="bi bi-ticket-perforated display-5 icone-info"></i>
+            <h2 class="h4 mt-2">Você ainda não comprou ingressos</h2>
+            <a href="{% url 'home' %}" class="btn btn-arakaia mt-2">Ver eventos</a>
+        </div>
     {% endif %}
-  </div>
+</div>
 {% endblock %}

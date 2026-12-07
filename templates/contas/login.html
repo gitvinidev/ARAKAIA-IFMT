@@ -2,28 +2,30 @@
 
 {% comment %}
   View: contas.views.login_usuario(request)
-  O form envia POST com os campos "email" e "senha"; a view lê request.POST,
-  chama auth.authenticate e auth.login. Erro de login: messages.error.
-  "next" é preenchido pelo @login_required (ex.: vindo de "Finalizar compra")
-  para a view redirecionar o usuário de volta depois do login.
+  O form envia POST com os campos "email" e "senha"; a view confere os dois no
+  Authentik (contas/authentik.py) e chama auth.login. Erro de login: messages.error.
+  Contexto:
+    - next: página para voltar depois do login (preenchido pelo @login_required)
+    - email: e-mail digitado, para não precisar digitar de novo depois de um erro
+    - recuperar_senha_url: fluxo de recuperação do Authentik (vazio = sem link)
 {% endcomment %}
 
 {% block titulo %}Entrar{% endblock %}
 
 {% block content %}
   <div class="col-md-7 col-lg-5 mx-auto d-flex flex-column gap-3">
-    {% if request.GET.next %}
+    {% if next %}
       <div class="alert alert-warning mb-0">Entre na sua conta para concluir a compra. Os itens do seu carrinho continuam guardados.</div>
     {% endif %}
 
     <form method="post" action="{% url 'login_usuario' %}" class="cartao p-4 d-flex flex-column gap-3">
       {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.GET.next }}">
+      <input type="hidden" name="next" value="{{ next }}">
       <h1 class="h2 mb-0">Entrar</h1>
 
       <div>
         <label for="email" class="form-label fw-semibold">E-mail</label>
-        <input type="email" name="email" id="email" class="form-control form-control-lg" placeholder="seuemail@exemplo.com" autocomplete="email" required>
+        <input type="email" name="email" id="email" class="form-control form-control-lg" placeholder="seuemail@exemplo.com" autocomplete="email" value="{{ email }}" required>
       </div>
 
       <div>
@@ -32,7 +34,10 @@
       </div>
 
       <button type="submit" class="btn btn-arakaia btn-lg">Entrar</button>
-      <p class="mb-0 text-center">Ainda não tem conta? <a href="{% url 'registrar' %}" class="fw-semibold">Criar conta</a></p>
+      {% if recuperar_senha_url %}
+        <a href="{{ recuperar_senha_url }}" class="small text-center">Esqueci minha senha</a>
+      {% endif %}
+      <p class="mb-0 text-center">Ainda não tem conta? <a href="{% url 'registrar' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="fw-semibold">Criar conta</a></p>
     </form>
   </div>
 {% endblock %}

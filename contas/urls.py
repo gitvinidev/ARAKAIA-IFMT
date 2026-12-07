@@ -1,6 +1,11 @@
-from django.urls import path  # noqa: F401
+from django.urls import path
 
-from . import views  # noqa: F401
+from . import views
 
-# Rotas da aplicação contas (próxima etapa).
-urlpatterns = []
+# Rotas da aplicação contas (/contas/)
+urlpatterns = [
+    path('registrar/', views.registrar, name='registrar'),
+    path('login/', views.login_usuario, name='login_usuario'),
+    path('logout/', views.logout_usuario, name='logout_usuario'),
+    path('organizador/', views.virar_organizador, name='virar_organizador'),
+]

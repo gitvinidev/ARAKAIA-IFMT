@@ -79,6 +79,13 @@ Não rode o `runserver` do venv ao mesmo tempo: os dois usam a porta 8000.
 Sem o arquivo `.env`, ou com a linha `DATABASE_URL` comentada, o Django usa o SQLite
 e não precisa do Docker. É o modo usado na entrega de Programação Web.
 
+## Login (Authentik)
+
+As senhas ficam no Authentik, que roda separado do projeto. As telas de entrar e criar
+conta continuam sendo as do site. O passo a passo para subir e configurar o Authentik,
+e as variáveis `AUTHENTIK_*` do `.env`, estão em `docs/authentik.md`. Sem o Authentik
+no ar, o site abre, mas entrar e criar conta mostram um aviso de erro.
+
 ## Estrutura
 
 ```
