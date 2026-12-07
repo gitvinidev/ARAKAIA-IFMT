@@ -4,6 +4,7 @@
   View: contas.views.registrar(request)
   Contexto:
     - form: RegistroForm (nome, sobrenome, email, telefone, organizador, senha, confirmar_senha)
+    - next: página para voltar depois do cadastro e do login
   O RegistroForm.__init__ já coloca class e placeholder nos campos;
   o clean() confere se senha e confirmar_senha são iguais (erro em non_field_errors).
 {% endcomment %}
@@ -14,6 +15,7 @@
   <div class="col-md-8 col-lg-6 mx-auto">
     <form method="post" action="{% url 'registrar' %}" class="cartao p-4 d-flex flex-column gap-3" novalidate>
       {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
       <h1 class="h2 mb-0">Crie sua conta</h1>
 
       {% if form.non_field_errors %}
@@ -67,7 +69,7 @@
       </div>
 
       <button type="submit" class="btn btn-arakaia btn-lg">Criar conta</button>
-      <p class="mb-0 text-center">Já tem conta? <a href="{% url 'login_usuario' %}" class="fw-semibold">Entrar</a></p>
+      <p class="mb-0 text-center">Já tem conta? <a href="{% url 'login_usuario' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="fw-semibold">Entrar</a></p>
     </form>
   </div>
 {% endblock %}

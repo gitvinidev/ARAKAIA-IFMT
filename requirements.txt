@@ -3,3 +3,4 @@ Pillow>=11.0
 qrcode>=8.0
 django-environ>=0.11
 psycopg[binary]>=3.2
+requests>=2.32

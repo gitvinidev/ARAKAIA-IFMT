@@ -152,3 +152,14 @@ MESSAGE_TAGS = {messages.ERROR: 'danger'}
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Login com o Authentik (veja docs/authentik.md)
+# As telas de entrar e criar conta são do site. O Django confere o e-mail e a senha no
+# Authentik pela API (o "flow executor") e só guarda o perfil; a senha fica no Authentik.
+AUTHENTIK_URL = env('AUTHENTIK_URL', default='http://localhost:9000')
+AUTHENTIK_LOGIN_FLOW = env('AUTHENTIK_LOGIN_FLOW', default='default-authentication-flow')
+# token da conta de serviço (segredo): só o cadastro usa, para criar usuários
+AUTHENTIK_API_TOKEN = env('AUTHENTIK_API_TOKEN', default='')
+# endereço do fluxo de recuperação de senha do Authentik (vazio = o link não aparece)
+AUTHENTIK_RECOVERY_URL = env('AUTHENTIK_RECOVERY_URL', default='')
