@@ -4,7 +4,7 @@
 
 Apresentação em video:
 
-https://youtu.be/CpqnGjv0qcc
+https://drive.google.com/drive/folders/1zUwe9Bclsi5PhrtXgFIJ-P1eOgq4cLh-?usp=sharing
 
 Site de divulgação de eventos e venda de ingressos com QR code, feito em Django.
 Projeto da disciplina de Engenharia de Software (IFMT). O mesmo código é usado na
