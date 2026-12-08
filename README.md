@@ -2,6 +2,10 @@
 
 [![CI](https://github.com/gitvinidev/ARAKAIA-IFMT/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/gitvinidev/ARAKAIA-IFMT/actions/workflows/ci.yml)
 
+Apresentação em video:
+
+https://youtu.be/CpqnGjv0qcc
+
 Site de divulgação de eventos e venda de ingressos com QR code, feito em Django.
 Projeto da disciplina de Engenharia de Software (IFMT). O mesmo código é usado na
 disciplina de Programação Web.
