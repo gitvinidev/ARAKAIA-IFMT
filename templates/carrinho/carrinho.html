@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% comment %}
+  View: carrinho.views.ver_carrinho(request)
+  Contexto:
+    - itens: ItemCarrinho ativos do carrinho da sessão
+    - total: soma dos item.subtotal
+  A quantidade no menu (contador_carrinho) vem do processador de contexto.
+  "Finalizar compra" vai para pedidos.views.finalizar_compra, que exige login.
+{% endcomment %}
+
+{% block titulo %}Carrinho{% endblock %}
+
+{% block content %}
+<a href="{% url 'home' %}" class="fw-semibold">Continuar comprando</a>
+<h1 class="titulo-pagina mt-1 mb-4">Carrinho</h1>
+
+{% if itens %}
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-8">
+            <div class="cartao table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr><th scope="col">Ingresso</th><th scope="col">Preço</th><th scope="col">Quantidade</th><th scope="col">Subtotal</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr>
+                    </thead>
+                    <tbody>
+                        {# itens e total vêm de ver_carrinho; os botões chamam adicionar, diminuir e remover #}
+                        {% for item in itens %}
+                            <tr>
+                                <td>
+                                    <a href="{{ item.lote.evento.get_url }}" class="fw-bold titulo text-decoration-none">{{ item.lote.evento.titulo }}</a><br>
+                                    <span class="small texto-suave">{{ item.lote.nome }} &middot; {{ item.lote.evento.data|date:"d/m/Y, H:i" }}</span>
+                                </td>
+                                <td class="text-nowrap">R$ {{ item.lote.preco }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <a href="{% url 'diminuir_carrinho' item.lote.id %}" class="btn btn-contorno" aria-label="Diminuir {{ item.lote.nome }}"><i class="bi bi-dash-lg"></i></a>
+                                        <span class="fw-bold px-1">{{ item.quantidade }}</span>
+                                        {% if item.quantidade < item.lote.quantidade %}
+                                            <a href="{% url 'adicionar_carrinho' item.lote.id %}" class="btn btn-arakaia" aria-label="Aumentar {{ item.lote.nome }}"><i class="bi bi-plus-lg"></i></a>
+                                        {% else %}
+                                            <button type="button" class="btn btn-desligado" disabled aria-label="Quantidade máxima"><i class="bi bi-plus-lg"></i></button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="fw-bold text-nowrap">R$ {{ item.subtotal }}</td>
+                                <td class="text-end"><a href="{% url 'remover_item' item.lote.id %}" class="fw-semibold">Remover</a></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <aside class="col-lg-4">
+            <div class="cartao p-4 d-flex flex-column gap-3">
+                <h2 class="h4 mb-0">Resumo</h2>
+                <div class="d-flex justify-content-between"><span>{{ contador_carrinho }} ingresso{{ contador_carrinho|pluralize }}</span><span>R$ {{ total }}</span></div>
+                <div class="d-flex justify-content-between align-items-baseline border-top pt-3"><strong>Total</strong><strong class="fs-4 titulo">R$ {{ total }}</strong></div>
+                {# finalizar_compra exige login (volta aqui pelo 'next') #}
+                <a href="{% url 'finalizar_compra' %}" class="btn btn-arakaia btn-lg">Finalizar compra</a>
+                {% if not user.is_authenticated %}
+                    <p class="small texto-suave mb-0">Para finalizar é preciso entrar na sua conta. Os itens continuam no carrinho.</p>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+{% else %}
+    <div class="cartao text-center p-5">
+        <i class="bi bi-cart3 display-5 icone-info"></i>
+        <h2 class="h4 mt-2">Seu carrinho está vazio</h2>
+        <p class="texto-suave">Escolha um evento e adicione ingressos para continuar.</p>
+        <a href="{% url 'home' %}" class="btn btn-arakaia">Ver eventos</a>
+    </div>
+{% endif %}
+{% endblock %}

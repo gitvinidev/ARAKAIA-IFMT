@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  View: contas.views.registrar(request)
+  Contexto:
+    - form: RegistroForm (nome, sobrenome, email, telefone, organizador, senha, confirmar_senha)
+    - next: página para voltar depois do cadastro e do login
+  O RegistroForm.__init__ já coloca class e placeholder nos campos;
+  o clean() confere se senha e confirmar_senha são iguais (erro em non_field_errors).
+{% endcomment %}
+
+{% block titulo %}Criar conta{% endblock %}
+
+{% block content %}
+<div class="col-md-9 col-lg-6 mx-auto">
+    <section class="cartao p-4 d-flex flex-column gap-3">
+        <nav class="abas" aria-label="Acesso">
+            <a href="{% url 'login_usuario' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Entrar</a>
+            <a href="{% url 'registrar' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="ativa" aria-current="page">Criar conta</a>
+        </nav>
+        <form method="post" action="{% url 'registrar' %}" class="d-flex flex-column gap-3" novalidate>
+            {% csrf_token %}
+            {# envia para registrar(); 'next' volta para a página de origem depois do cadastro #}
+            <input type="hidden" name="next" value="{{ next }}">
+            <h1 class="h2 mb-0">Crie sua conta</h1>
+            {# campos do RegistroForm (contas/forms.py); erros gerais, como senhas diferentes, aparecem aqui #}
+            {% if form.non_field_errors %}<div class="alert alert-danger mb-0">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+            <div class="row g-3">
+                <div class="col-sm-6">{% include 'includes/campo.html' with campo=form.nome %}</div>
+                <div class="col-sm-6">{% include 'includes/campo.html' with campo=form.sobrenome %}</div>
+            </div>
+            <div>{% include 'includes/campo.html' with campo=form.email %}</div>
+            <div>{% include 'includes/campo.html' with campo=form.telefone %}</div>
+            <div class="row g-3">
+                <div class="col-sm-6">{% include 'includes/campo.html' with campo=form.senha %}</div>
+                <div class="col-sm-6">{% include 'includes/campo.html' with campo=form.confirmar_senha rotulo='Confirmar senha' %}</div>
+            </div>
+            <div class="form-check lote p-3 ps-5">
+                {{ form.organizador }}
+                <label for="{{ form.organizador.id_for_label }}" class="form-check-label">
+                    <strong>Também quero organizar eventos</strong><br>
+                    <span class="small texto-suave">Libera a área "Meus eventos", onde você cria eventos e lotes de ingresso.</span>
+                </label>
+            </div>
+            <button type="submit" class="btn btn-arakaia btn-lg">Criar conta</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

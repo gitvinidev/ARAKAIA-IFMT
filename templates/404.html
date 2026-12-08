@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Página não encontrada{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    {% include 'includes/logo.html' with largura=160 cor='#C2255C' traco=3 %}
+    <p class="display-1 fw-bold titulo mb-0">404</p>
+    <h1 class="h2">As luzes desta página estão apagadas</h1>
+    <p class="texto-suave fs-5">O endereço pode ter mudado ou o evento saiu do ar. Volte para o início e procure de novo.</p>
+    <a href="{% url 'home' %}" class="btn btn-arakaia btn-lg">Ir para a página inicial</a>
+</div>
+{% endblock %}

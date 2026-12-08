@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  View: contas.views.virar_organizador(request)  (@login_required)
+  GET mostra esta confirmação; o POST marca a conta como organizador e vai para meus_eventos.
+{% endcomment %}
+
+{% block titulo %}Quero organizar eventos{% endblock %}
+
+{% block content %}
+<div class="col-md-9 col-lg-6 mx-auto">
+    <section class="cartao p-4 d-flex flex-column gap-3">
+        <h1 class="h2 mb-0">Quero organizar eventos</h1>
+        <p class="mb-0">Olá, {{ user.nome }}! Você não precisa criar outra conta: a área de organizador é ativada na conta que você já usa (<strong>{{ user.email }}</strong>).</p>
+        <ul class="d-flex flex-column gap-2 mb-0">
+            <li>Você ganha a área <strong>"Meus eventos"</strong>, onde cria eventos e lotes de ingresso.</li>
+            <li>Seus ingressos comprados continuam em <strong>"Meus ingressos"</strong>.</li>
+            <li>O evento só aparece no site depois que você o publicar.</li>
+        </ul>
+        {# POST para virar_organizador: marca a conta como organizador #}
+        <form method="post" class="d-flex flex-wrap gap-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-arakaia btn-lg">Ativar área de organizador</button>
+            <a href="{% url 'home' %}" class="btn btn-contorno btn-lg">Agora não</a>
+        </form>
+    </section>
+</div>
+{% endblock %}

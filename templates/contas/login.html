@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  View: contas.views.login_usuario(request)
+  O form envia POST com os campos "email" e "senha"; a view confere os dois no
+  Authentik (contas/authentik.py) e chama auth.login. Erro de login: messages.error.
+  Contexto:
+    - next: página para voltar depois do login (preenchido pelo @login_required)
+    - email: e-mail digitado, para não precisar digitar de novo depois de um erro
+    - recuperar_senha_url: fluxo de recuperação do Authentik (vazio = sem link)
+{% endcomment %}
+
+{% block titulo %}Entrar{% endblock %}
+
+{% block content %}
+<div class="col-md-7 col-lg-5 mx-auto d-flex flex-column gap-3">
+    {% if 'pedidos' in next %}
+        <div class="aviso d-flex gap-2" role="status">
+            <i class="bi bi-info-circle"></i>
+            <span>Entre na sua conta para concluir a compra. Os itens do seu carrinho continuam guardados.</span>
+        </div>
+    {% endif %}
+
+    <section class="cartao p-4 d-flex flex-column gap-3">
+        <nav class="abas" aria-label="Acesso">
+            <a href="{% url 'login_usuario' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="ativa" aria-current="page">Entrar</a>
+            <a href="{% url 'registrar' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Criar conta</a>
+        </nav>
+        <form method="post" action="{% url 'login_usuario' %}" class="d-flex flex-column gap-3">
+            {% csrf_token %}
+            {# csrf_token protege o POST; 'next' leva de volta à página que pediu o login #}
+            <input type="hidden" name="next" value="{{ next }}">
+            <h1 class="h2 mb-0">Que bom te ver de novo</h1>
+            <div>
+                <label for="email" class="form-label">E-mail</label>
+                {# os nomes 'email' e 'senha' são lidos em login_usuario (contas/views.py) #}
+                <input type="email" name="email" id="email" class="form-control" placeholder="seuemail@exemplo.com" autocomplete="email" value="{{ email }}" required>
+            </div>
+            <div>
+                <label for="senha" class="form-label">Senha</label>
+                <input type="password" name="senha" id="senha" class="form-control" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-arakaia btn-lg">{% if 'pedidos' in next %}Entrar e continuar a compra{% else %}Entrar{% endif %}</button>
+            {# link para o fluxo de recuperação de senha do Authentik (só aparece se estiver configurado) #}
+            {% if recuperar_senha_url %}
+                <a href="{{ recuperar_senha_url }}" class="small text-center">Esqueci minha senha</a>
+            {% endif %}
+        </form>
+    </section>
+</div>
+{% endblock %}

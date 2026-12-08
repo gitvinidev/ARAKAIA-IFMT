@@ -1,0 +1,1 @@
+{% with s=slug %}<i class="bi {% if 'show' in s or 'music' in s %}bi-music-note-beamed{% elif 'sarau' in s %}bi-feather{% elif 'palestra' in s %}bi-mic{% elif 'teatro' in s %}bi-emoji-smile{% elif 'oficina' in s %}bi-palette{% elif 'festa' in s %}bi-stars{% elif 'cinema' in s %}bi-film{% else %}bi-calendar-event{% endif %}" aria-hidden="true"></i>{% endwith %}

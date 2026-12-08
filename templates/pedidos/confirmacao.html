@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% comment %}
+  View: pedidos.views.confirmacao(request, pedido_id)  (@login_required, só o dono do pedido)
+  Contexto:
+    - pedido: o Pedido criado em confirmar_pagamento
+    - ingressos: os Ingressos do pedido (pedido.ingresso_set.all)
+{% endcomment %}
+
+{% block titulo %}Pedido confirmado{% endblock %}
+
+{% block content %}
+<div class="col-lg-8 mx-auto d-flex flex-column gap-4">
+    <section class="cartao p-4 text-center">
+        <div><span class="confirmado-icone" aria-hidden="true"><i class="bi bi-check-lg"></i></span></div>
+        <h1 class="h2 mt-3">Pagamento confirmado! Seus ingressos foram emitidos.</h1>
+        <p class="texto-suave mb-0">Pedido nº <strong>{{ pedido.id }}</strong> &middot; {{ pedido.data|date:"d/m/Y H:i" }} &middot; Total R$ {{ pedido.total }} &middot; Pagamento simulado</p>
+    </section>
+
+    <section>
+        <h2 class="h4">Ingressos emitidos</h2>
+        <ul class="list-unstyled d-flex flex-column gap-2 mb-0">
+            {% for ingresso in ingressos %}
+                <li class="cartao p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span><strong>{{ ingresso.lote.evento.titulo }}</strong> &middot; {{ ingresso.lote.nome }} &middot; R$ {{ ingresso.lote.preco }}</span>
+                    <span class="codigo-ingresso">{{ ingresso.codigo }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'meus_ingressos' %}" class="btn btn-arakaia btn-lg flex-fill">Ver meus ingressos</a>
+        <a href="{% url 'home' %}" class="btn btn-contorno btn-lg flex-fill">Voltar para o início</a>
+    </div>
+    <p class="texto-suave text-center small mb-0">Na entrada, mostre o QR code de cada ingresso no celular. Não precisa imprimir.</p>
+</div>
+{% endblock %}

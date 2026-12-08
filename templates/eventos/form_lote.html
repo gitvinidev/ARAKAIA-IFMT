@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% comment %}
+  Views: eventos.views.novo_lote(request, id) e editar_lote(request, id)
+  Contexto:
+    - form: LoteForm (nome, preco, quantidade, apos_anterior)
+    - evento: o Evento dono do lote
+    - titulo_pagina: "Adicionar lote" ou "Editar lote"
+{% endcomment %}
+
+{% block titulo %}{{ titulo_pagina }}{% endblock %}
+
+{% block content %}
+<div class="col-lg-6 mx-auto">
+    <a href="{% url 'painel_evento' evento.id %}" class="fw-semibold">Voltar para os lotes</a>
+    <h1 class="titulo-pagina mt-1">{{ titulo_pagina }}</h1>
+    <p class="texto-suave mb-4">{{ evento.titulo }} &middot; {{ evento.data|date:"d/m/Y" }}</p>
+
+    {# LoteForm (eventos/forms.py); usado por novo_lote e editar_lote #}
+    <form method="post" class="cartao p-4 d-flex flex-column gap-3">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger mb-0">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <div>{% include 'includes/campo.html' with campo=form.nome rotulo='Nome do lote' %}</div>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                {% include 'includes/campo.html' with campo=form.preco %}
+                <div class="form-text">Não pode ser negativo.</div>
+            </div>
+            <div class="col-sm-6">
+                {% include 'includes/campo.html' with campo=form.quantidade %}
+                <div class="form-text">Mínimo de 1.</div>
+            </div>
+        </div>
+        <div class="form-check lote p-3 ps-5">
+            {# checkbox da virada automática de lote #}
+            {{ form.apos_anterior }}
+            <label for="{{ form.apos_anterior.id_for_label }}" class="form-check-label">
+                <strong>Liberar só quando o lote anterior esgotar</strong><br>
+                <span class="small texto-suave">Virada automática: este lote aparece como "Em breve" e só entra à venda quando o lote cadastrado antes dele acabar. Deixe desmarcado para vender junto com os outros (ex.: Inteira e Meia-entrada).</span>
+            </label>
+        </div>
+        <div class="d-flex flex-wrap justify-content-end gap-2">
+            <a href="{% url 'painel_evento' evento.id %}" class="btn btn-contorno btn-lg">Cancelar</a>
+            <button type="submit" class="btn btn-arakaia btn-lg">Salvar lote</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% comment %}
+  View: eventos.views.detalhe_evento(request, slug)
+  Contexto:
+    - evento: o Evento publicado
+    - lotes: os lotes do evento (situação: à venda, "Em breve", esgotado ou encerrado)
+{% endcomment %}
+
+{% block titulo %}{{ evento.titulo }}{% endblock %}
+
+{% block content %}
+<a href="{{ evento.categoria.get_url }}" class="fw-semibold">Voltar para {{ evento.categoria.nome }}</a>
+
+<div class="imagem-destaque my-3">
+    {% if evento.imagem %}
+        <img src="{{ evento.imagem.url }}" alt="Imagem do evento {{ evento.titulo }}">
+    {% else %}
+        {% include 'includes/icone_categoria.html' with slug=evento.categoria.slug %}
+    {% endif %}
+</div>
+
+<div class="row g-4 mt-1">
+    <article class="col-lg-7">
+        <a href="{{ evento.categoria.get_url }}" class="selo selo-categoria">{{ evento.categoria.nome }}</a>
+        <h1 class="titulo-grande mt-3">{{ evento.titulo }}</h1>
+
+        <ul class="list-unstyled d-flex flex-column gap-3 my-4">
+            <li class="d-flex gap-3"><i class="bi bi-calendar3 icone-info"></i><strong>{{ evento.data|date:"l, d/m/Y, \à\s H:i" }}</strong></li>
+            <li class="d-flex gap-3"><i class="bi bi-geo-alt icone-info"></i><span><strong>{{ evento.local }}</strong><br><span class="texto-suave">{{ evento.cidade }}</span></span></li>
+            <li class="d-flex gap-3"><i class="bi bi-person icone-info"></i><span><span class="texto-suave">Organizado por</span><br><strong>{{ evento.organizador.nome }} {{ evento.organizador.sobrenome }}</strong></span></li>
+        </ul>
+
+        <h2 class="h4">Sobre o evento</h2>
+        <p>{{ evento.descricao|linebreaksbr }}</p>
+    </article>
+
+    <aside class="col-lg-5">
+        <div class="cartao p-4">
+            <h2 class="h3 mb-3">Ingressos</h2>
+            {% if evento.encerrado %}
+                <div class="aviso mb-3"><strong>Este evento já aconteceu.</strong> Os ingressos não estão mais à venda.</div>
+            {% endif %}
+            {# lotes vem de detalhe_evento; o botão só aparece se o evento não passou e o lote está liberado e tem estoque #}
+            {% for lote in lotes %}
+                <div class="lote d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 mb-3 {% if lote.esgotado %}esgotado{% endif %}">
+                    <div>
+                        <strong>{{ lote.nome }}</strong><br>
+                        <span class="fs-5 fw-bold titulo">{% if lote.preco == 0 %}Gratuito{% else %}R$ {{ lote.preco }}{% endif %}</span><br>
+                        <span class="small texto-suave">{% if not lote.liberado %}Liberado quando o lote anterior esgotar{% elif lote.esgotado %}Nenhum ingresso disponível{% else %}{{ lote.quantidade }} disponíve{{ lote.quantidade|pluralize:"l,is" }}{% endif %}</span>
+                    </div>
+                    {% if evento.encerrado %}
+                        <span class="selo selo-rascunho">Encerrado</span>
+                    {% elif not lote.liberado %}
+                        <span class="selo selo-rascunho">Em breve</span>
+                    {% elif lote.esgotado %}
+                        <span class="selo selo-esgotado">Esgotado</span>
+                    {% else %}
+                        <a href="{% url 'adicionar_carrinho' lote.id %}" class="btn btn-arakaia">Adicionar ao carrinho</a>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="texto-suave">Este evento ainda não tem lotes de ingresso.</p>
+            {% endfor %}
+            <p class="small texto-suave mb-0">Cada clique em "Adicionar ao carrinho" soma 1 ingresso. A quantidade pode ser mudada no carrinho.</p>
+        </div>
+    </aside>
+</div>
+{% endblock %}
