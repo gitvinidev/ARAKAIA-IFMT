@@ -11,7 +11,7 @@ ferramenta BPMN 2.0).
 | `cenario` | Contexto, situação atual (AS-IS), situação proposta (TO-BE), atores e escopo |
 | `visao` | Documento de Visão (versão 3.0): escopo, envolvidos, RF001 a RF010 e RNF001 a RNF003 |
 | `casos_de_uso` | Casos de uso descritivos 1 a 9 |
-| `especificacao_uc3_uc4_uc6` | Especificação dos casos de uso 3, 4 e 6, com regras e dicionário de dados |
+| `especificacao_de_casos_de_uso` | Especificação dos casos de uso 1, 3, 4, 5, 6 e 8 (modelo de interação ator × sistema), com exceções, alternativas, regras, interface e dicionário de dados, ligada aos BPDs |
 | `diagrama_de_caso_de_uso` | Diagrama UML com os 4 atores e os casos de uso 1 a 9 |
 
 ## bpm/
