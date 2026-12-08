@@ -12,8 +12,8 @@ encontram com `eventos` e `carrinho`. Os models já estão prontos; falta o rest
 | `contas` | Cadastrar-se e fazer login, Recuperar senha |
 | `pedidos` | Comprar ingresso (finalização: resumo e pagamento), Visualizar meus ingressos, Cancelar compra e solicitar reembolso |
 
-`eventos`, `carrinho` e `categorias` ficam com a outra parte da equipe, incluindo o
-carrinho do Comprar ingresso.
+`eventos`, `carrinho` e `categorias` ficam comigo (Marcus), incluindo o carrinho do
+Comprar ingresso.
 
 Referências: diagrama de classes (`docs/modelagem/classes/`), diagrama de sequência
 do Comprar ingresso, parte 2 (`docs/modelagem/sequencia/seq_uc6_comprar_ingresso_parte2_finalizar.png`)
@@ -27,7 +27,7 @@ O `base.html` inclui a `navbar.html`, que usa os nomes de URL das duas partes
 `registrar`, `logout_usuario`). Enquanto um desses nomes não existir, qualquer página
 dá erro `NoReverseMatch`.
 
-Por isso, cada um cria primeiro o `urls.py` da sua aplicação com todos os nomes,
+Por isso, cada um de nós cria primeiro o `urls.py` da sua aplicação com todos os nomes,
 apontando para views simples, e manda para a `develop`. Depois cada um preenche as
 suas views sem travar o outro.
 
@@ -98,7 +98,7 @@ de `username=`. Use `url_has_allowed_host_and_scheme` antes de redirecionar para
 
 ### Recuperar senha
 
-Depende de uma decisão da equipe: usar ou não o Authentik no login.
+Depende de uma decisão nossa: usar ou não o Authentik no login.
 
 **Sem Authentik: views prontas do Django.** São views de classe, mas já vêm prontas;
 só configuramos os templates.
@@ -235,7 +235,7 @@ Regras:
    não gerar duas migrations com o mesmo número.
 4. **navbar.html.** É compartilhada. Mudanças nela vão em pull request separado e
    pequeno.
-5. **Nomes de URL usados pelo código da outra parte:** `detalhe_evento` e
+5. **Nomes de URL de eventos e carrinho (minha parte) que não podem mudar:** `detalhe_evento` e
    `eventos_por_categoria` (nos `get_url()` dos models), `home`, `ver_carrinho`,
    `adicionar_carrinho`, `diminuir_carrinho` e `remover_item`.
 
@@ -277,7 +277,7 @@ Migrations novas: `categorias/0002_remove_categoria_imagem` e
 - **Estilo.** O `static/css/arakaia.css` foi trocado pela versão nova do visual. Os
   templates de `contas` e `pedidos` continuam funcionando; vale revisar o visual deles.
 
-### Rotas que eventos usa da outra parte
+### Rotas de contas e pedidos que eventos usa
 
 O `navbar.html` e os templates de eventos e carrinho usam `login_usuario`,
 `logout_usuario`, `registrar`, `meus_ingressos`, `finalizar_compra` e

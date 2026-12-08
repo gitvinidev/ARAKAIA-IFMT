@@ -18,7 +18,7 @@ O Authentik guarda as senhas e roda num Docker Compose próprio (veja "Login (Au
 
 O projeto roda de três jeitos, sem mudar o código:
 
-| | Desenvolvimento (padrão da equipe) | Tudo no Docker (demo e entrega) | Sem `.env` |
+| | Desenvolvimento (nosso padrão) | Tudo no Docker (demo e entrega) | Sem `.env` |
 |---|---|---|---|
 | Banco | PostgreSQL no Docker | PostgreSQL no Docker | SQLite |
 | Django | venv + `runserver` | container `web` | venv + `runserver` |
