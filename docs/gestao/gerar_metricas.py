@@ -34,7 +34,7 @@ runs=json.loads(sh("gh run list --limit 200 --json conclusion") or '[]')
 # ---- código ----
 def linhas(cmd): 
     out=sh(cmd); return sum(1 for l in out.splitlines() if l.strip())
-apps=[('eventos','Marcus'),('carrinho','Marcus'),('categorias','Marcus'),('contas','Colega'),('pedidos','Colega'),('arakaia','Configuração')]
+apps=[('eventos','Marcus'),('carrinho','Marcus'),('categorias','Marcus'),('contas','Gustavo'),('pedidos','Gustavo'),('arakaia','Configuração')]
 cod=[(a,r,linhas(f"find {a} -name '*.py' -not -path '*/migrations/*' -not -name tests.py -exec cat {{}} +"),
       linhas(f"cat {a}/tests.py 2>/dev/null"), sh(f"grep -c '    def test_' {a}/tests.py 2>/dev/null").strip() or '0') for a,r in apps]
 tpl=linhas("find templates -name '*.html' -exec cat {} +"); ntpl=int(sh("find templates -name '*.html' | wc -l"))

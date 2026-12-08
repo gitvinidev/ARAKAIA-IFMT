@@ -42,7 +42,7 @@ tabela de tecnologias com a justificativa de cada escolha.
 | `moscow_e_historias` | Perfis de usuário, histórias com critério de aceite e priorização MoSCoW |
 | `metodologia` | Registro da metodologia (Kanban): quadro, papéis, comunicação, fluxo de trabalho, linha do tempo e lições aprendidas |
 | `metricas` | Métricas do projeto (gerado por `gerar_metricas.py`) |
-| `backlog.csv` | Backlog da equipe (fica só no computador, fora do Git); o quadro público está no GitHub Projects: https://github.com/users/gitvinidev/projects/3 |
+| `backlog.csv` | Nosso backlog (fica só no computador, fora do Git); o quadro público está no GitHub Projects: https://github.com/users/gitvinidev/projects/3 |
 
 ## authentik.md
 
