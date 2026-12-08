@@ -35,6 +35,12 @@ curl -O https://docs.goauthentik.io/compose.yml
 python -c "import secrets; print('PG_PASS=' + secrets.token_urlsafe(36)); print('AUTHENTIK_SECRET_KEY=' + secrets.token_urlsafe(60))" > .env
 ```
 
+No mesmo `.env`, acrescente o endereço do Authentik. A partir da versão 2026.11 ele não sobe sem essa variável (o erro no log é *No base URL is configured*):
+
+```
+AUTHENTIK_WEB__BASE_URL=http://localhost:9000
+```
+
 Na mesma pasta, crie o `compose.override.yml` com o [Mailpit](https://mailpit.axllent.org), que recebe os e-mails sem enviar nada de verdade:
 
 ```yaml
@@ -64,7 +70,7 @@ Para desligar, use `docker compose stop`. **Não use `docker compose down -v`**,
 ### 2. Painel do Authentik (<http://localhost:9000/if/admin/>)
 
 1. **Conta de serviço:** em **Diretório → Usuários → Novo usuário → Conta de serviço**, crie `arakaia-api`.
-2. **Permissões:** em **Diretório → Funções**, crie a função `arakaia-cadastro` com as permissões **globais** *Can add User*, *Can view User*, *Can change User* e *Reset password*. Ligue a função a um grupo e coloque `arakaia-api` nesse grupo. A lista de membros esconde contas de serviço até você desligar **Hide service-accounts**.
+2. **Permissões:** em **Diretório → Funções**, crie a função `arakaia-cadastro` com as permissões **globais** *Can add User*, *Can view User*, *Can change User*, *Can delete User* e *Reset password*. Sem *Can delete User*, um cadastro que falha no meio deixa o usuário sobrando no Authentik. Ligue a função a um grupo e coloque `arakaia-api` nesse grupo. A lista de membros esconde contas de serviço até você desligar **Hide service-accounts**.
 3. **Token:** em **Diretório → Tokens e senhas de aplicativo → Criar**, com usuário `arakaia-api`, intenção **API Token** e **Expiring desmarcado**. Copie a chave (60 caracteres).
 4. **Recuperação de senha:** em **Fluxos e estágios → Fluxos → Importar → Caminho local**, importe `example/flows-recovery-email-verification.yaml`. Depois, em **Sistema → Marcas → authentik-default**, escolha `default-recovery-flow` como **Fluxo de recuperação**.
 
